@@ -11,11 +11,13 @@ import {
   Square,
 } from "lucide-react";
 
+import { formatTime } from "../../utils/time";
+
 interface PcCardProps {
   name: string;
   customer: string;
   status: "Online" | "Offline";
-  remainingTime: string;
+  remainingSeconds: number;
   game: string;
   gpu: string;
   amount: number;
@@ -25,7 +27,7 @@ function PcCard({
   name,
   customer,
   status,
-  remainingTime,
+  remainingSeconds,
   game,
   gpu,
   amount,
@@ -63,7 +65,7 @@ function PcCard({
 
         <p>
           <Clock3 size={16} />
-          {remainingTime}
+          {formatTime(remainingSeconds)}
         </p>
 
         <p>
