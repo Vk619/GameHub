@@ -1,0 +1,20 @@
+:root {
+  --bg-color: #0f1117;
+  --sidebar-bg: #171b26;
+  --header-bg: #1a1f2b;
+  --card-bg: #1f2430;
+
+  --primary: #ff7a00;
+  --primary-hover: #ff912f;
+
+  --success: #00c853;
+  --danger: #ff5252;
+  --warning: #ffc107;
+
+  --text-primary: #ffffff;
+  --text-secondary: #aeb7c2;
+
+  --border-color: #2c3344;
+
+  --shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+}

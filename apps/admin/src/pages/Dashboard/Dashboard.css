@@ -1,0 +1,26 @@
+.dashboard {
+  padding: 30px;
+  background: #0b0b0b;
+  min-height: calc(100vh - 80px);
+}
+
+.welcome {
+  margin-bottom: 30px;
+}
+
+.welcome h1 {
+  color: white;
+  margin-bottom: 10px;
+}
+
+.welcome p {
+  color: #999;
+}
+
+.stats-grid {
+  display: grid;
+
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+
+  gap: 25px;
+}

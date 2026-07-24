@@ -1,0 +1,118 @@
+.pc-card {
+  background: #171717;
+  border: 1px solid #2c2c2c;
+  border-radius: 18px;
+  padding: 20px;
+  color: white;
+  transition: all 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.pc-card:hover {
+  transform: translateY(-4px);
+  border-color: #d4af37;
+  box-shadow: 0 12px 30px rgba(212, 175, 55, 0.18);
+}
+
+.pc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pc-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pc-title h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.pc-title svg {
+  color: #d4af37;
+}
+
+.status {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.online {
+  background: rgba(0, 255, 127, 0.18);
+  color: #00ff88;
+}
+
+.offline {
+  background: rgba(255, 255, 255, 0.08);
+  color: #b5b5b5;
+}
+
+.pc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pc-body p {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #d7d7d7;
+  font-size: 15px;
+}
+
+.pc-body svg {
+  color: #d4af37;
+  flex-shrink: 0;
+}
+
+.pc-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.pc-actions button {
+  border: none;
+  border-radius: 10px;
+  background: #242424;
+  color: white;
+  padding: 10px;
+  cursor: pointer;
+  transition: 0.2s;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.pc-actions button:hover {
+  background: #333;
+}
+
+.pc-actions .gold {
+  background: #d4af37;
+  color: black;
+  font-weight: 600;
+}
+
+.pc-actions .gold:hover {
+  background: #e8bf45;
+}
+
+@media (max-width: 768px) {
+  .pc-actions {
+    grid-template-columns: 1fr;
+  }
+}
