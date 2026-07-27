@@ -1,0 +1,350 @@
+.station-session-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+
+  background:
+    rgba(0, 0, 0, 0.72);
+
+  backdrop-filter:
+    blur(14px);
+
+  -webkit-backdrop-filter:
+    blur(14px);
+}
+
+.station-session-dialog {
+  width: min(620px, 100%);
+
+  border:
+    1px solid
+    rgba(212, 175, 55, 0.22);
+
+  border-radius: 22px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(27, 27, 27, 0.9),
+      rgba(12, 12, 12, 0.86)
+    );
+
+  backdrop-filter:
+    blur(26px);
+
+  -webkit-backdrop-filter:
+    blur(26px);
+
+  box-shadow:
+    0 28px 80px
+    rgba(0, 0, 0, 0.6),
+    inset 0 1px 0
+    rgba(255, 255, 255, 0.045);
+
+  overflow: hidden;
+
+  color: white;
+}
+
+.station-session-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  padding: 24px;
+
+  border-bottom:
+    1px solid
+    rgba(255, 255, 255, 0.06);
+}
+
+.station-session-title {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+}
+
+.station-session-title svg {
+  color: #d4af37;
+}
+
+.station-session-title h2 {
+  margin: 0;
+
+  font-size: 24px;
+}
+
+.station-session-header p {
+  margin: 7px 0 0;
+
+  color: #828282;
+
+  font-size: 13px;
+}
+
+.station-session-close {
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.08);
+
+  border-radius: 11px;
+
+  background:
+    rgba(255, 255, 255, 0.04);
+
+  color: #aaa;
+}
+
+.station-session-body {
+  padding: 24px;
+}
+
+.station-session-field {
+  display: flex;
+  flex-direction: column;
+
+  gap: 9px;
+
+  margin-bottom: 22px;
+}
+
+.station-session-field label {
+  color: #eee;
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.station-session-input {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  padding: 0 13px;
+
+  min-height: 48px;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.08);
+
+  border-radius: 12px;
+
+  background:
+    rgba(255, 255, 255, 0.035);
+}
+
+.station-session-input svg {
+  color: #d4af37;
+}
+
+.station-session-input input {
+  flex: 1;
+
+  min-width: 0;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+
+  color: white;
+}
+
+.station-package-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 10px;
+}
+
+.station-package {
+  min-height: 74px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+
+  padding: 12px 14px;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.07);
+
+  border-radius: 13px;
+
+  background:
+    rgba(255, 255, 255, 0.03);
+
+  color: #ddd;
+
+  text-align: left;
+}
+
+.station-package > div {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+}
+
+.station-package svg {
+  color: #d4af37;
+}
+
+.station-package span {
+  display: inline-flex;
+  align-items: center;
+
+  color: #d4af37;
+
+  font-weight: 700;
+}
+
+.station-package:hover {
+  border-color:
+    rgba(212, 175, 55, 0.25);
+
+  background:
+    rgba(212, 175, 55, 0.05);
+}
+
+.station-package.selected {
+  border-color:
+    rgba(212, 175, 55, 0.5);
+
+  background:
+    rgba(212, 175, 55, 0.11);
+
+  box-shadow:
+    0 0 22px
+    rgba(212, 175, 55, 0.07);
+}
+
+.station-session-summary {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, 1fr);
+
+  gap: 10px;
+
+  padding: 14px;
+
+  border:
+    1px solid
+    rgba(212, 175, 55, 0.16);
+
+  border-radius: 13px;
+
+  background:
+    rgba(212, 175, 55, 0.045);
+}
+
+.station-session-summary > div {
+  display: flex;
+  flex-direction: column;
+
+  gap: 4px;
+}
+
+.station-session-summary span {
+  color: #777;
+
+  font-size: 11px;
+}
+
+.station-session-summary strong {
+  color: #d4af37;
+}
+
+.station-session-error {
+  margin-top: 16px;
+
+  padding: 11px 13px;
+
+  border:
+    1px solid
+    rgba(231, 76, 60, 0.28);
+
+  border-radius: 10px;
+
+  background:
+    rgba(231, 76, 60, 0.07);
+
+  color: #ef6b5d;
+
+  font-size: 12px;
+}
+
+.station-session-actions {
+  display: flex;
+  justify-content: flex-end;
+
+  gap: 10px;
+
+  padding: 18px 24px 24px;
+}
+
+.station-session-cancel,
+.station-session-start {
+  min-height: 42px;
+
+  padding: 0 17px;
+
+  border-radius: 10px;
+
+  font-weight: 700;
+}
+
+.station-session-cancel {
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.08);
+
+  background:
+    rgba(255, 255, 255, 0.04);
+
+  color: white;
+}
+
+.station-session-start {
+  border: none;
+
+  background:
+    linear-gradient(
+      135deg,
+      #d4af37,
+      #f0cc55
+    );
+
+  color: #111;
+}
+
+@media (max-width: 600px) {
+  .station-package-grid,
+  .station-session-summary {
+    grid-template-columns: 1fr;
+  }
+}

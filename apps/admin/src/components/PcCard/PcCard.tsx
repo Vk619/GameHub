@@ -14,6 +14,7 @@ import {
 import { formatTime } from "../../utils/time";
 
 interface PcCardProps {
+  id: number;
   name: string;
   customer: string;
   status: "Online" | "Offline";
@@ -21,9 +22,11 @@ interface PcCardProps {
   game: string;
   gpu: string;
   amount: number;
+  onEndSession: (pcId: number) => void;
 }
 
 function PcCard({
+  id,
   name,
   customer,
   status,
@@ -31,6 +34,7 @@ function PcCard({
   game,
   gpu,
   amount,
+  onEndSession,
 }: PcCardProps) {
   const isOnline = status === "Online";
 
@@ -43,7 +47,7 @@ function PcCard({
         </div>
 
         <span className={isOnline ? "status online" : "status offline"}>
-          {status}
+          {isOnline ? "Online" : "Available"}
         </span>
       </div>
 
@@ -74,22 +78,37 @@ function PcCard({
         </p>
       </div>
 
-      <div className="pc-actions">
-        <button className="gold">
-          <Square size={16} />
-          End
-        </button>
+      {isOnline && (
+        <div className="pc-actions">
+          <button
+            type="button"
+            className="gold"
+            onClick={(event) => {
+              event.stopPropagation();
+              onEndSession(id);
+            }}
+          >
+            <Square size={16} />
+            End
+          </button>
 
-        <button>
-          <RotateCcw size={16} />
-          Restart
-        </button>
+          <button
+            type="button"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <RotateCcw size={16} />
+            Restart
+          </button>
 
-        <button>
-          <Lock size={16} />
-          Lock
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <Lock size={16} />
+            Lock
+          </button>
+        </div>
+      )}
     </div>
   );
 }

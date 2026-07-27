@@ -1,4 +1,5 @@
 import "./Sidebar.css";
+
 import { NavLink } from "react-router-dom";
 
 import {
@@ -45,15 +46,25 @@ function Sidebar() {
           Live Floor
         </NavLink>
 
-        <button>
+        <NavLink
+          to="/bookings"
+          className={({ isActive }) =>
+            isActive ? "menu-link active" : "menu-link"
+          }
+        >
           <CalendarDays size={20} />
           Bookings
-        </button>
+        </NavLink>
 
-        <button>
+        <NavLink
+          to="/activity"
+          className={({ isActive }) =>
+            isActive ? "menu-link active" : "menu-link"
+          }
+        >
           <Activity size={20} />
           Activity
-        </button>
+        </NavLink>
       </nav>
     </aside>
   );

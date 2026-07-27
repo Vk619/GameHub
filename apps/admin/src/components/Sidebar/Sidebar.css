@@ -1,85 +1,336 @@
 .sidebar {
   width: 280px;
-  min-height: 100vh;
-  background: #111217;
-  color: white;
+  height: 100vh;
+
+  position: sticky;
+  top: 0;
+
   display: flex;
   flex-direction: column;
-  padding: 24px 18px;
-  box-sizing: border-box;
-  border-right: 1px solid #262626;
+
+  padding: 22px 18px;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(16, 16, 16, 0.82),
+      rgba(8, 8, 8, 0.72)
+    );
+
+  backdrop-filter:
+    blur(26px)
+    saturate(140%);
+
+  -webkit-backdrop-filter:
+    blur(26px)
+    saturate(140%);
+
+  border-right:
+    1px solid
+    rgba(255, 255, 255, 0.07);
+
+  box-shadow:
+    14px 0 40px
+    rgba(0, 0, 0, 0.35),
+    inset -1px 0 0
+    rgba(255, 255, 255, 0.025);
+
+  overflow: hidden;
 }
 
+/* soft gold liquid glow */
+
+.sidebar::before {
+  content: "";
+
+  position: absolute;
+
+  width: 220px;
+  height: 220px;
+
+  top: -90px;
+  left: -70px;
+
+  border-radius: 50%;
+
+  background:
+    rgba(212, 175, 55, 0.08);
+
+  filter: blur(60px);
+
+  pointer-events: none;
+}
+
+.sidebar::after {
+  content: "";
+
+  position: absolute;
+
+  width: 180px;
+  height: 180px;
+
+  right: -90px;
+  bottom: 100px;
+
+  border-radius: 50%;
+
+  background:
+    rgba(212, 175, 55, 0.045);
+
+  filter: blur(55px);
+
+  pointer-events: none;
+}
+
+/* =====================================
+   LOGO
+===================================== */
+
 .sidebar-logo {
+  position: relative;
+  z-index: 1;
+
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 40px;
+
+  gap: 13px;
+
+  padding: 10px 8px 18px;
+
+  margin-bottom: 22px;
+
+  border-bottom:
+    1px solid
+    rgba(255, 255, 255, 0.055);
 }
 
 .sidebar-logo img {
-  width: 58px;
-  height: 58px;
-  object-fit: contain;
-  border-radius: 12px;
+  width: 56px;
+  height: 56px;
+
+  object-fit: cover;
+
+  border-radius: 16px;
+
+  border:
+    1px solid
+    rgba(212, 175, 55, 0.34);
+
+  box-shadow:
+    0 8px 22px
+    rgba(0, 0, 0, 0.35),
+    0 0 24px
+    rgba(212, 175, 55, 0.08);
+}
+
+.sidebar-logo > div {
+  display: flex;
+  flex-direction: column;
+
+  gap: 3px;
 }
 
 .sidebar-logo h2 {
   margin: 0;
-  color: #D4AF37;
-  font-size: 28px;
+
+  color: #d4af37;
+
+  font-size: 23px;
+  font-weight: 800;
+
+  letter-spacing: 0.4px;
 }
 
 .sidebar-logo span {
-  color: #999;
-  font-size: 13px;
+  color: #9a9a9a;
+
+  font-size: 12px;
 }
+
+/* =====================================
+   MENU TITLE
+===================================== */
 
 .menu-title {
-  color: #777;
-  font-size: 12px;
-  letter-spacing: 2px;
-  margin-bottom: 15px;
+  position: relative;
+  z-index: 1;
+
+  padding: 0 10px;
+
+  margin-bottom: 9px;
+
+  color: #6f6f6f;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  letter-spacing: 1.7px;
 }
 
-nav {
+/* =====================================
+   NAV
+===================================== */
+
+.sidebar nav {
+  position: relative;
+  z-index: 1;
+
   display: flex;
   flex-direction: column;
-  gap: 8px;
+
+  gap: 7px;
 }
 
-.menu-link,
-nav button {
+.menu-link {
+  position: relative;
+
+  min-height: 52px;
+
   display: flex;
   align-items: center;
-  gap: 14px;
 
-  padding: 14px 18px;
+  gap: 13px;
 
-  border-radius: 12px;
+  padding: 0 15px;
 
-  color: white;
+  border:
+    1px solid transparent;
 
-  background: transparent;
+  border-radius: 15px;
 
-  border: none;
+  color: #d3d3d3;
 
   text-decoration: none;
 
-  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
 
-  transition: .25s;
-
-  font-size: 16px;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.menu-link:hover,
-nav button:hover {
-  background: #222;
+.menu-link svg {
+  flex-shrink: 0;
+
+  color: #999;
+
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
 }
+
+/* hover glass */
+
+.menu-link:hover {
+  transform:
+    translateX(3px);
+
+  background:
+    rgba(255, 255, 255, 0.045);
+
+  border-color:
+    rgba(255, 255, 255, 0.06);
+
+  color: white;
+}
+
+.menu-link:hover svg {
+  color: #d4af37;
+
+  transform:
+    scale(1.05);
+}
+
+/* =====================================
+   ACTIVE MENU
+===================================== */
 
 .menu-link.active {
-  background: linear-gradient(90deg,#D4AF37,#C18E22);
-  color: black;
-  font-weight: 700;
+  color: #121212;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(243, 213, 107, 0.98),
+      rgba(212, 175, 55, 0.94)
+    );
+
+  border-color:
+    rgba(255, 230, 140, 0.38);
+
+  box-shadow:
+    0 10px 26px
+    rgba(212, 175, 55, 0.16),
+    inset 0 1px 0
+    rgba(255, 255, 255, 0.28);
+}
+
+.menu-link.active svg {
+  color: #111;
+}
+
+/* liquid highlight */
+
+.menu-link.active::before {
+  content: "";
+
+  position: absolute;
+
+  top: 4px;
+  left: 10px;
+  right: 10px;
+
+  height: 35%;
+
+  border-radius: 999px;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.25),
+      transparent
+    );
+
+  pointer-events: none;
+}
+
+/* subtle edge glow */
+
+.menu-link.active::after {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  border-radius: 15px;
+
+  box-shadow:
+    0 0 24px
+    rgba(212, 175, 55, 0.12);
+
+  pointer-events: none;
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 900px) {
+  .sidebar {
+    width: 230px;
+  }
+
+  .sidebar-logo img {
+    width: 48px;
+    height: 48px;
+  }
+
+  .sidebar-logo h2 {
+    font-size: 20px;
+  }
 }

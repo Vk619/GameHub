@@ -1,0 +1,159 @@
+.activity-page {
+  min-height: calc(100vh - 80px);
+  padding: 30px;
+
+  background: #0b0b0b;
+  color: white;
+}
+
+.activity-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 30px;
+}
+
+.activity-heading h1 {
+  margin: 0;
+
+  font-size: 32px;
+}
+
+.activity-heading p {
+  margin-top: 8px;
+
+  color: #8f8f8f;
+}
+
+.activity-icon-box {
+  width: 52px;
+  height: 52px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid #3c3216;
+  border-radius: 14px;
+
+  background: rgba(212, 175, 55, 0.12);
+  color: #d4af37;
+}
+
+.activity-table-wrapper {
+  overflow-x: auto;
+
+  border: 1px solid #292929;
+  border-radius: 16px;
+
+  background: #171717;
+}
+
+.activity-table {
+  width: 100%;
+
+  border-collapse: collapse;
+}
+
+.activity-table th,
+.activity-table td {
+  padding: 16px 18px;
+
+  text-align: left;
+
+  border-bottom: 1px solid #292929;
+}
+
+.activity-table th {
+  color: #d4af37;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+.activity-table td {
+  color: #d7d7d7;
+
+  font-size: 14px;
+}
+
+.activity-table tbody tr {
+  transition: 0.2s ease;
+}
+
+.activity-table tbody tr:hover {
+  background: #1f1f1f;
+}
+
+.activity-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.activity-status {
+  display: inline-flex;
+
+  padding: 6px 12px;
+
+  border-radius: 999px;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.activity-status.active {
+  background: rgba(0, 200, 83, 0.12);
+  color: #2ecc71;
+}
+
+.activity-status.completed {
+  background: rgba(212, 175, 55, 0.12);
+  color: #d4af37;
+}
+
+.activity-empty {
+  min-height: 340px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+
+  color: #777;
+}
+
+.activity-empty svg {
+  margin-bottom: 16px;
+
+  color: #d4af37;
+}
+
+.activity-empty h2 {
+  margin: 0 0 8px;
+
+  color: white;
+}
+
+.activity-empty p {
+  margin: 0;
+}
+
+@media (max-width: 800px) {
+  .activity-page {
+    padding: 20px;
+  }
+
+  .activity-heading {
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .activity-table {
+    min-width: 900px;
+  }
+}

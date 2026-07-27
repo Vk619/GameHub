@@ -1,0 +1,194 @@
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.dialog {
+  width: min(520px, 100%);
+  padding: 28px;
+
+  background: #171717;
+  border: 1px solid #3a321b;
+  border-radius: 18px;
+
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+}
+
+.dialog-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.dialog-heading h2 {
+  margin: 0;
+  color: #fff;
+}
+
+.dialog-heading p {
+  margin-top: 6px;
+  color: #d4af37;
+}
+
+.dialog-close {
+  width: 36px;
+  height: 36px;
+
+  border: 1px solid #333;
+  border-radius: 10px;
+
+  background: #202020;
+  color: #aaa;
+
+  font-size: 24px;
+}
+
+.dialog-close:hover {
+  color: #fff;
+  border-color: #d4af37;
+}
+
+.field {
+  margin-top: 22px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 8px;
+
+  color: #d4af37;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  padding: 13px 14px;
+
+  border: 1px solid #333;
+  border-radius: 10px;
+
+  background: #101010;
+  color: #fff;
+
+  box-sizing: border-box;
+}
+
+.field input:focus {
+  border-color: #d4af37;
+}
+
+.packages {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.package {
+  min-height: 72px;
+  padding: 13px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+
+  border: 1px solid #353535;
+  border-radius: 12px;
+
+  background: #202020;
+  color: #fff;
+
+  transition: 0.2s ease;
+}
+
+.package:hover {
+  border-color: #d4af37;
+}
+
+.package.selected {
+  border-color: #d4af37;
+  background: rgba(212, 175, 55, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.25);
+}
+
+.package span {
+  color: #d4af37;
+}
+
+.session-total {
+  margin-top: 24px;
+  padding: 16px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  border: 1px solid #2d2d2d;
+  border-radius: 12px;
+
+  background: #101010;
+}
+
+.session-total span {
+  color: #999;
+}
+
+.session-total strong {
+  color: #d4af37;
+  font-size: 22px;
+}
+
+.dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+
+  margin-top: 24px;
+}
+
+.dialog-buttons button {
+  padding: 12px 20px;
+
+  border: none;
+  border-radius: 10px;
+
+  font-weight: 700;
+}
+
+.cancel {
+  background: #333;
+  color: #fff;
+}
+
+.start {
+  background: #d4af37;
+  color: #111;
+}
+
+.start:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+@media (max-width: 560px) {
+  .packages {
+    grid-template-columns: 1fr;
+  }
+
+  .dialog {
+    padding: 22px;
+  }
+}

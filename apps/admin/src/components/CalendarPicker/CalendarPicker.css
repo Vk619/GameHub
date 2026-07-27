@@ -1,0 +1,302 @@
+.calendar-picker {
+  position: relative;
+  width: 100%;
+}
+
+.calendar-input-shell {
+  width: 100%;
+
+  min-height: 48px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  padding: 0 12px;
+
+  box-sizing: border-box;
+
+  border:
+    1px solid
+    rgba(
+      255,
+      255,
+      255,
+      0.09
+    );
+
+  border-radius: 12px;
+
+  background:
+    rgba(
+      20,
+      20,
+      20,
+      0.62
+    );
+
+  backdrop-filter:
+    blur(18px);
+
+  -webkit-backdrop-filter:
+    blur(18px);
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.calendar-input-shell:focus-within {
+  border-color:
+    rgba(
+      212,
+      175,
+      55,
+      0.75
+    );
+
+  box-shadow:
+    0 0 0 3px
+    rgba(
+      212,
+      175,
+      55,
+      0.08
+    );
+}
+
+.calendar-input-shell
+> svg {
+  flex-shrink: 0;
+
+  color: #d4af37;
+}
+
+.calendar-input-shell
+input {
+  flex: 1;
+
+  min-width: 0;
+
+  border: none;
+  outline: none;
+
+  padding: 13px 0;
+
+  background:
+    transparent;
+
+  color: #fff;
+
+  font: inherit;
+}
+
+.calendar-input-shell
+input::placeholder {
+  color: #737373;
+}
+
+.calendar-open-button {
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border: none;
+
+  border-radius: 8px;
+
+  background:
+    transparent;
+
+  color: #d4af37;
+
+  cursor: pointer;
+}
+
+.calendar-open-button:hover {
+  background:
+    rgba(
+      212,
+      175,
+      55,
+      0.1
+    );
+}
+
+.calendar-error {
+  display: block;
+
+  margin-top: 6px;
+
+  color: #ff6b6b;
+
+  font-size: 12px;
+}
+
+.calendar-popover {
+  position: absolute;
+
+  z-index: 5000;
+
+  top:
+    calc(100% + 10px);
+
+  left: 0;
+
+  width: max-content;
+
+  padding: 14px;
+
+  border:
+    1px solid
+    rgba(
+      212,
+      175,
+      55,
+      0.22
+    );
+
+  border-radius: 18px;
+
+  background:
+    rgba(
+      16,
+      16,
+      16,
+      0.96
+    );
+
+  backdrop-filter:
+    blur(24px);
+
+  -webkit-backdrop-filter:
+    blur(24px);
+
+  box-shadow:
+    0 25px 70px
+    rgba(
+      0,
+      0,
+      0,
+      0.7
+    );
+}
+
+/*
+  DayPicker v10 variables.
+*/
+.calendar-popover
+.rdp-root {
+  --rdp-accent-color:
+    #d4af37;
+
+  --rdp-accent-background-color:
+    rgba(
+      212,
+      175,
+      55,
+      0.17
+    );
+
+  --rdp-day-width:
+    42px;
+
+  --rdp-day-height:
+    42px;
+
+  --rdp-nav_button-width:
+    34px;
+
+  --rdp-nav_button-height:
+    34px;
+
+  color: #fff;
+}
+
+.calendar-popover
+.rdp-months {
+  max-width: none;
+}
+
+.calendar-popover
+.rdp-month {
+  width: 320px;
+}
+
+.calendar-popover
+.rdp-month_caption {
+  font-weight: 700;
+
+  color: #fff;
+}
+
+.calendar-popover
+.rdp-weekday {
+  color: #8c8c8c;
+
+  font-size: 12px;
+}
+
+.calendar-popover
+.rdp-day_button {
+  border-radius: 10px;
+
+  color: #ddd;
+}
+
+.calendar-popover
+.rdp-day_button:hover {
+  background:
+    rgba(
+      212,
+      175,
+      55,
+      0.12
+    );
+
+  color: white;
+}
+
+.calendar-popover
+.rdp-selected
+.rdp-day_button {
+  background:
+    #d4af37;
+
+  color: #111;
+
+  font-weight: 800;
+}
+
+.calendar-popover
+.rdp-today
+.rdp-day_button {
+  outline:
+    1px solid
+    rgba(
+      212,
+      175,
+      55,
+      0.7
+    );
+}
+
+.calendar-popover
+.rdp-disabled
+.rdp-day_button {
+  opacity: 0.25;
+
+  cursor:
+    not-allowed;
+}
+
+.calendar-popover
+.rdp-chevron {
+  fill: #d4af37;
+}

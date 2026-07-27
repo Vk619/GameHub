@@ -1,9 +1,11 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 import AdminLayout from "../layouts/AdminLayout";
 
 import Dashboard from "../pages/Dashboard/Dashboard";
 import LiveFloor from "../pages/LiveFloor/LiveFloor";
+import Bookings from "../pages/Bookings/Bookings";
+import Activity from "../pages/Activity/Activity";
 
 function AppRouter() {
   return (
@@ -23,6 +25,24 @@ function AppRouter() {
           element={
             <AdminLayout>
               <LiveFloor />
+            </AdminLayout>
+          }
+        />
+
+        <Route
+          path="/bookings"
+          element={
+            <AdminLayout>
+              <Bookings />
+            </AdminLayout>
+          }
+        />
+
+        <Route
+          path="/activity"
+          element={
+            <AdminLayout>
+              <Activity />
             </AdminLayout>
           }
         />

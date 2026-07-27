@@ -1,0 +1,269 @@
+.time-picker {
+  position: relative;
+
+  width: 100%;
+}
+
+.time-input-shell {
+  width: 100%;
+
+  min-height: 48px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  padding: 0 12px;
+
+  box-sizing: border-box;
+
+  border:
+    1px solid
+    rgba(
+      255,
+      255,
+      255,
+      0.09
+    );
+
+  border-radius: 12px;
+
+  background:
+    rgba(
+      20,
+      20,
+      20,
+      0.62
+    );
+
+  backdrop-filter:
+    blur(18px);
+
+  -webkit-backdrop-filter:
+    blur(18px);
+}
+
+.time-input-shell:focus-within {
+  border-color:
+    rgba(
+      212,
+      175,
+      55,
+      0.75
+    );
+
+  box-shadow:
+    0 0 0 3px
+    rgba(
+      212,
+      175,
+      55,
+      0.08
+    );
+}
+
+.time-input-shell
+> svg {
+  flex-shrink: 0;
+
+  color: #d4af37;
+}
+
+.time-input-shell
+input {
+  flex: 1;
+
+  min-width: 0;
+
+  border: none;
+  outline: none;
+
+  padding: 13px 0;
+
+  background:
+    transparent;
+
+  color: white;
+
+  font: inherit;
+}
+
+.time-input-shell
+input::placeholder {
+  color: #737373;
+}
+
+.time-open-button {
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border: none;
+
+  border-radius: 8px;
+
+  background:
+    transparent;
+
+  color: #d4af37;
+
+  cursor: pointer;
+}
+
+.time-open-button:hover {
+  background:
+    rgba(
+      212,
+      175,
+      55,
+      0.1
+    );
+}
+
+.time-picker-error {
+  display: block;
+
+  margin-top: 6px;
+
+  color: #ff6b6b;
+
+  font-size: 12px;
+}
+
+.time-picker-popover {
+  position: absolute;
+
+  z-index: 5000;
+
+  top:
+    calc(100% + 10px);
+
+  left: 0;
+
+  width: 100%;
+
+  min-width: 230px;
+
+  overflow: hidden;
+
+  border:
+    1px solid
+    rgba(
+      212,
+      175,
+      55,
+      0.22
+    );
+
+  border-radius: 16px;
+
+  background:
+    rgba(
+      16,
+      16,
+      16,
+      0.97
+    );
+
+  backdrop-filter:
+    blur(24px);
+
+  -webkit-backdrop-filter:
+    blur(24px);
+
+  box-shadow:
+    0 25px 70px
+    rgba(
+      0,
+      0,
+      0,
+      0.7
+    );
+}
+
+.time-picker-header {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  padding: 13px 14px;
+
+  border-bottom:
+    1px solid
+    rgba(
+      255,
+      255,
+      255,
+      0.07
+    );
+
+  color: #d4af37;
+
+  font-size: 13px;
+
+  font-weight: 700;
+}
+
+.time-picker-options {
+  max-height: 280px;
+
+  overflow-y: auto;
+
+  padding: 8px;
+}
+
+.time-option {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 10px 12px;
+
+  border: none;
+
+  border-radius: 9px;
+
+  background:
+    transparent;
+
+  color: #ccc;
+
+  text-align: left;
+
+  cursor: pointer;
+}
+
+.time-option:hover {
+  background:
+    rgba(
+      212,
+      175,
+      55,
+      0.08
+    );
+
+  color: white;
+}
+
+.time-option.selected {
+  background:
+    rgba(
+      212,
+      175,
+      55,
+      0.14
+    );
+
+  color: #d4af37;
+
+  font-weight: 700;
+}
