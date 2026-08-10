@@ -1,0 +1,478 @@
+.revenue-chart {
+  width: 100%;
+}
+
+.revenue-chart-summary {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+
+  gap: 24px;
+
+  margin-bottom: 28px;
+}
+
+.revenue-chart-total {
+  display: flex;
+  flex-direction: column;
+
+  gap: 6px;
+}
+
+.revenue-chart-total > span {
+  color: #888888;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.revenue-chart-total > strong {
+  color: #ffffff;
+
+  font-size: 30px;
+  font-weight: 850;
+
+  letter-spacing: -0.5px;
+}
+
+.revenue-chart-breakdown {
+  display: flex;
+  align-items: center;
+
+  gap: 28px;
+}
+
+.revenue-chart-breakdown-item {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+}
+
+.revenue-chart-breakdown-item > div {
+  display: flex;
+  flex-direction: column;
+
+  gap: 3px;
+}
+
+.revenue-chart-breakdown-item small {
+  color: #777777;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.revenue-chart-breakdown-item strong {
+  color: #dedede;
+
+  font-size: 13px;
+}
+
+.revenue-chart-legend-dot {
+  width: 10px;
+  height: 10px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+}
+
+.revenue-chart-legend-dot.gaming {
+  background: #d4af37;
+
+  box-shadow:
+    0 0 10px
+    rgba(212, 175, 55, 0.45);
+}
+
+.revenue-chart-legend-dot.walk-in {
+  background: #6d8dff;
+
+  box-shadow:
+    0 0 10px
+    rgba(109, 141, 255, 0.4);
+}
+
+/* =====================================
+   CHART
+===================================== */
+
+.revenue-chart-visual {
+  min-height: 310px;
+
+  display: grid;
+
+  grid-template-columns:
+    58px minmax(0, 1fr);
+
+  gap: 14px;
+}
+
+.revenue-chart-y-axis {
+  height: 260px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  padding-top: 2px;
+
+  color: #6f6f6f;
+
+  font-size: 10px;
+  font-weight: 650;
+
+  text-align: right;
+}
+
+.revenue-chart-area {
+  position: relative;
+
+  min-width: 0;
+  height: 310px;
+}
+
+.revenue-chart-grid-lines {
+  position: absolute;
+
+  top: 0;
+  right: 0;
+  left: 0;
+
+  height: 260px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  pointer-events: none;
+}
+
+.revenue-chart-grid-lines span {
+  width: 100%;
+  height: 1px;
+
+  background:
+    rgba(255, 255, 255, 0.06);
+}
+
+.revenue-chart-bars {
+  position: relative;
+
+  z-index: 1;
+
+  height: 310px;
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      7,
+      minmax(44px, 1fr)
+    );
+
+  gap: 14px;
+}
+
+.revenue-chart-day {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 12px;
+}
+
+.revenue-chart-column {
+  position: relative;
+
+  height: 260px;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+
+  gap: 5px;
+
+  padding-inline: 5px;
+
+  border-radius: 9px;
+
+  transition:
+    background 0.2s ease;
+}
+
+.revenue-chart-column:hover {
+  background:
+    rgba(255, 255, 255, 0.025);
+}
+
+.revenue-chart-bar {
+  width: min(20px, 42%);
+
+  min-height: 3px;
+
+  border-radius:
+    6px 6px 2px 2px;
+
+  transition:
+    height 0.35s ease,
+    filter 0.2s ease,
+    transform 0.2s ease;
+}
+
+.revenue-chart-column:hover
+  .revenue-chart-bar {
+  filter: brightness(1.12);
+
+  transform:
+    translateY(-2px);
+}
+
+.revenue-chart-bar.gaming {
+  background:
+    linear-gradient(
+      180deg,
+      #f0c75e,
+      #a87612
+    );
+
+  box-shadow:
+    0 0 16px
+    rgba(212, 175, 55, 0.14);
+}
+
+.revenue-chart-bar.walk-in {
+  background:
+    linear-gradient(
+      180deg,
+      #89a2ff,
+      #4e68c9
+    );
+
+  box-shadow:
+    0 0 16px
+    rgba(109, 141, 255, 0.12);
+}
+
+.revenue-chart-day-label {
+  color: #8b8b8b;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  text-align: center;
+}
+
+/* =====================================
+   TOOLTIP
+===================================== */
+
+.revenue-chart-tooltip {
+  position: absolute;
+
+  left: 50%;
+  bottom: calc(100% - 18px);
+
+  z-index: 10;
+
+  width: 180px;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+
+  padding: 12px;
+
+  border:
+    1px solid
+    rgba(212, 175, 55, 0.2);
+
+  border-radius: 12px;
+
+  background:
+    rgba(15, 15, 15, 0.96);
+
+  box-shadow:
+    0 16px 36px
+    rgba(0, 0, 0, 0.48);
+
+  opacity: 0;
+
+  pointer-events: none;
+
+  transform:
+    translate(-50%, 8px);
+
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.revenue-chart-column:hover
+  .revenue-chart-tooltip {
+  opacity: 1;
+
+  transform:
+    translate(-50%, 0);
+}
+
+.revenue-chart-tooltip
+  > span {
+  margin-bottom: 2px;
+
+  color: #d4af37;
+
+  font-size: 11px;
+  font-weight: 800;
+
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.revenue-chart-tooltip
+  > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 14px;
+}
+
+.revenue-chart-tooltip small {
+  color: #888888;
+
+  font-size: 10px;
+}
+
+.revenue-chart-tooltip strong {
+  color: #eeeeee;
+
+  font-size: 11px;
+}
+
+.revenue-chart-tooltip-total {
+  margin-top: 2px;
+  padding-top: 8px;
+
+  border-top:
+    1px solid
+    rgba(255, 255, 255, 0.07);
+}
+
+/* =====================================
+   EMPTY STATE
+===================================== */
+
+.revenue-chart-empty {
+  min-height: 280px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+
+  gap: 8px;
+
+  color: #666666;
+
+  text-align: center;
+}
+
+.revenue-chart-empty svg {
+  margin-bottom: 4px;
+
+  color: #8d762b;
+}
+
+.revenue-chart-empty strong {
+  color: #a5a5a5;
+
+  font-size: 14px;
+}
+
+.revenue-chart-empty span {
+  max-width: 310px;
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* =====================================
+   FOOTER
+===================================== */
+
+.revenue-chart-footer {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  margin-top: 14px;
+
+  color: #696969;
+
+  font-size: 10px;
+}
+
+.revenue-chart-footer svg {
+  color: #a98a27;
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 750px) {
+  .revenue-chart-summary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .revenue-chart-breakdown {
+    width: 100%;
+
+    justify-content: space-between;
+  }
+
+  .revenue-chart-visual {
+    overflow-x: auto;
+  }
+
+  .revenue-chart-area {
+    min-width: 620px;
+  }
+}
+
+@media (max-width: 480px) {
+  .revenue-chart-total
+    > strong {
+    font-size: 25px;
+  }
+
+  .revenue-chart-breakdown {
+    align-items: flex-start;
+    flex-direction: column;
+
+    gap: 12px;
+  }
+}
+
+@media (
+  prefers-reduced-motion:
+    reduce
+) {
+  .revenue-chart-bar,
+  .revenue-chart-column,
+  .revenue-chart-tooltip {
+    transition: none;
+  }
+}

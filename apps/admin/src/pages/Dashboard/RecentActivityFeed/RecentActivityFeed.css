@@ -1,0 +1,128 @@
+.recent-activity-feed {
+  min-width: 0;
+  margin-bottom: 20px;
+}
+
+.recent-activity-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.recent-activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 14px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  border-radius: 12px;
+  transition:
+    background 0.18s ease,
+    transform 0.18s ease;
+}
+
+.recent-activity-item:hover {
+  background: rgba(255, 255, 255, 0.025);
+  transform: translateX(2px);
+}
+
+.recent-activity-item:last-child {
+  border-bottom: none;
+}
+
+.recent-activity-icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  place-items: center;
+}
+
+.recent-activity-icon.session-started {
+  border-color: rgba(46, 204, 113, 0.18);
+  background: rgba(46, 204, 113, 0.09);
+  color: #49de89;
+}
+
+.recent-activity-icon.session-ended {
+  border-color: rgba(93, 173, 226, 0.18);
+  background: rgba(93, 173, 226, 0.09);
+  color: #71bde8;
+}
+
+.recent-activity-icon.walk-in-sale {
+  border-color: rgba(212, 175, 55, 0.2);
+  background: rgba(212, 175, 55, 0.09);
+  color: #e2c04d;
+}
+
+.recent-activity-icon.booking {
+  border-color: rgba(167, 139, 250, 0.18);
+  background: rgba(167, 139, 250, 0.09);
+  color: #c4b5fd;
+}
+
+.recent-activity-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.recent-activity-title-row,
+.recent-activity-description-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.recent-activity-title-row strong {
+  overflow: hidden;
+  color: #f4f4f4;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-activity-title-row time {
+  flex: 0 0 auto;
+  color: #717171;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.recent-activity-description-row {
+  margin-top: 5px;
+}
+
+.recent-activity-description-row > span {
+  overflow: hidden;
+  color: #858585;
+  font-size: 12px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-activity-description-row > strong {
+  flex: 0 0 auto;
+  color: #e2c04d;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .recent-activity-title-row,
+  .recent-activity-description-row {
+    gap: 10px;
+  }
+
+  .recent-activity-description-row > span {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recent-activity-item {
+    transition: none;
+  }
+}

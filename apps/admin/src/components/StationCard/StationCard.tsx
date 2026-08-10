@@ -8,6 +8,7 @@ import {
   Monitor,
   PackagePlus,
   Percent,
+  ReceiptText,
   RotateCcw,
   ShoppingBag,
   Square,
@@ -37,6 +38,10 @@ interface StationCardProps {
     stationId: number,
   ) => void;
 
+  onViewBill: (
+    stationId: number,
+  ) => void;
+
   onEnd: (
     stationId: number,
   ) => void;
@@ -48,6 +53,7 @@ function StationCard({
   onExtend,
   onShop,
   onCoupon,
+  onViewBill,
   onEnd,
 }: StationCardProps) {
   const isInUse =
@@ -60,13 +66,18 @@ function StationCard({
     station.controlMode ===
     "DesktopClient";
 
+  const stationStatusClass =
+    station.status
+      .toLowerCase()
+      .replaceAll(" ", "-");
+
   return (
     <article
-      className={`station-card station-card-${station.status
-        .toLowerCase()
-        .replace(" ", "-")}`}
+      className={`station-card station-card-${stationStatusClass}`}
     >
       <div className="station-card-shine" />
+
+      {/* Station header */}
 
       <div className="station-card-header">
         <div className="station-identity">
@@ -86,9 +97,7 @@ function StationCard({
         </div>
 
         <div
-          className={`station-status station-status-${station.status
-            .toLowerCase()
-            .replace(" ", "-")}`}
+          className={`station-status station-status-${stationStatusClass}`}
         >
           <span className="station-status-dot" />
 
@@ -96,12 +105,16 @@ function StationCard({
         </div>
       </div>
 
+      {/* Station information */}
+
       <div className="station-meta">
         <div className="station-meta-item">
           <Monitor size={15} />
 
           <div>
-            <span>Type</span>
+            <span>
+              Type
+            </span>
 
             <strong>
               {station.stationType}
@@ -125,6 +138,8 @@ function StationCard({
         </div>
       </div>
 
+      {/* Optional GPU information */}
+
       {station.gpu && (
         <div className="station-spec">
           <Monitor size={15} />
@@ -134,6 +149,8 @@ function StationCard({
           </span>
         </div>
       )}
+
+      {/* Session summary */}
 
       <div className="station-session-summary">
         <div className="station-session-box">
@@ -162,13 +179,13 @@ function StationCard({
 
             <strong>
               ₹
-              {
-                station.currentAmount
-              }
+              {station.currentAmount}
             </strong>
           </div>
         </div>
       </div>
+
+      {/* Available station action */}
 
       {isAvailable && (
         <div className="station-primary-action">
@@ -176,9 +193,7 @@ function StationCard({
             type="button"
             className="station-start-button"
             onClick={() =>
-              onStart(
-                station.id,
-              )
+              onStart(station.id)
             }
           >
             <PackagePlus size={16} />
@@ -188,15 +203,15 @@ function StationCard({
         </div>
       )}
 
+      {/* Active session actions */}
+
       {isInUse && (
         <div className="station-actions">
           <button
             type="button"
             className="station-action-gold"
             onClick={() =>
-              onExtend(
-                station.id,
-              )
+              onExtend(station.id)
             }
           >
             <Clock3 size={15} />
@@ -208,9 +223,7 @@ function StationCard({
             type="button"
             className="station-action-shop"
             onClick={() =>
-              onShop(
-                station.id,
-              )
+              onShop(station.id)
             }
           >
             <ShoppingBag size={15} />
@@ -222,9 +235,7 @@ function StationCard({
             type="button"
             className="station-action-coupon"
             onClick={() =>
-              onCoupon(
-                station.id,
-              )
+              onCoupon(station.id)
             }
           >
             <Percent size={15} />
@@ -234,11 +245,21 @@ function StationCard({
 
           <button
             type="button"
+            className="station-action-bill"
+            onClick={() =>
+              onViewBill(station.id)
+            }
+          >
+            <ReceiptText size={15} />
+
+            View Bill
+          </button>
+
+          <button
+            type="button"
             className="station-action-end"
             onClick={() =>
-              onEnd(
-                station.id,
-              )
+              onEnd(station.id)
             }
           >
             <Square size={15} />

@@ -12,8 +12,13 @@ import type {
   ShopOrderItem,
 } from "../types/ShopOrder";
 
-import { useStationContext } from "./StationContext";
-import { useStationSessionContext } from "./StationSessionContext";
+import {
+  useStationContext,
+} from "./StationContext";
+
+import {
+  useStationSessionContext,
+} from "./StationSessionContext";
 
 interface CreateShopOrderInput {
   stationId: number;
@@ -131,6 +136,7 @@ export function ShopOrderProvider({
     if (!station) {
       return {
         success: false,
+
         message:
           "Gaming station could not be found.",
       };
@@ -144,6 +150,7 @@ export function ShopOrderProvider({
     if (!activeSession) {
       return {
         success: false,
+
         message:
           "No active session was found for this station.",
       };
@@ -154,6 +161,7 @@ export function ShopOrderProvider({
     ) {
       return {
         success: false,
+
         message:
           "Please add at least one product.",
       };
@@ -169,6 +177,39 @@ export function ShopOrderProvider({
           item.totalPrice,
         0,
       );
+
+    if (subtotal <= 0) {
+      return {
+        success: false,
+
+        message:
+          "The shop order total must be greater than zero.",
+      };
+    }
+
+    /*
+      Update the active session bill
+      before saving the order.
+
+      This ensures that an order is not
+      saved when its amount cannot be
+      added to the session.
+    */
+    const sessionResult =
+      addShopAmountToSession(
+        station.id,
+        subtotal,
+      );
+
+    if (!sessionResult.success) {
+      return {
+        success: false,
+
+        message:
+          sessionResult.message ??
+          "Unable to update the active session bill.",
+      };
+    }
 
     const newOrder:
       ShopOrder = {
@@ -207,13 +248,9 @@ export function ShopOrderProvider({
       ],
     );
 
-    addShopAmountToSession(
-      station.id,
-      subtotal,
-    );
-
     return {
       success: true,
+
       order:
         newOrder,
     };
@@ -243,8 +280,11 @@ export function ShopOrderProvider({
     useMemo(
       () => ({
         orders,
+
         createOrder,
+
         getOrdersBySessionId,
+
         getOrdersByStationId,
       }),
       [orders],

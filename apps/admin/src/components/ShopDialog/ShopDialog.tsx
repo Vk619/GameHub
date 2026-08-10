@@ -1,97 +1,146 @@
-import "./ShopDialog.css";
-
 import {
   useMemo,
   useState,
 } from "react";
 
 import {
+  Gamepad2,
+  ImageOff,
   Minus,
+  Package,
   Plus,
   ShoppingBag,
-  ShoppingCart,
-  UtensilsCrossed,
+  Utensils,
   X,
 } from "lucide-react";
 
-import type { GamingStation } from "../../types/GamingStation";
-import type { StationSession } from "../../types/StationSession";
+import {
+  useShopContext,
+} from "../../context/ShopContext";
+
 import type {
   ShopProduct,
   ShopProductCategory,
 } from "../../types/ShopProduct";
-import type { ShopOrderItem } from "../../types/ShopOrder";
 
-import { useShopContext } from "../../context/ShopContext";
+import type {
+  ShopOrderItem,
+} from "../../types/ShopOrder";
 
-type ShopTab =
-  | "Snack"
-  | "Accessory";
+import "./ShopDialog.css";
 
 interface ShopDialogProps {
-  station: GamingStation;
+  stationName: string;
 
-  session: StationSession;
+  customer: string;
 
   onClose: () => void;
 
-  onAddToBill: (
+  onAddToSession: (
     items: ShopOrderItem[],
+    totalAmount: number,
   ) => void;
 }
 
+type ProductQuantities = Record<
+  number,
+  number
+>;
+
+const categoryOrder:
+  ShopProductCategory[] = [
+    "Snack",
+    "Accessory",
+  ];
+
 function ShopDialog({
-  station,
-  session,
+  stationName,
+  customer,
   onClose,
-  onAddToBill,
+  onAddToSession,
 }: ShopDialogProps) {
   const {
     activeProducts,
   } = useShopContext();
 
   const [
-    selectedTab,
-    setSelectedTab,
-  ] = useState<ShopTab>(
-    "Snack",
+    quantities,
+    setQuantities,
+  ] = useState<ProductQuantities>(
+    {},
   );
 
   const [
-    quantities,
-    setQuantities,
+    activeCategory,
+    setActiveCategory,
   ] = useState<
-    Record<number, number>
-  >({});
+    ShopProductCategory | "All"
+  >("All");
 
-  const [error, setError] =
-    useState("");
-
-  const visibleProducts =
+  const availableProducts =
     useMemo(() => {
       return activeProducts.filter(
         (product) =>
+          product.available,
+      );
+    }, [activeProducts]);
+
+  const unavailableProducts =
+    useMemo(() => {
+      return activeProducts.filter(
+        (product) =>
+          !product.available,
+      );
+    }, [activeProducts]);
+
+  const visibleProducts =
+    useMemo(() => {
+      if (
+        activeCategory === "All"
+      ) {
+        return availableProducts;
+      }
+
+      return availableProducts.filter(
+        (product) =>
           product.category ===
-          selectedTab,
+          activeCategory,
       );
     }, [
-      activeProducts,
-      selectedTab,
+      activeCategory,
+      availableProducts,
     ]);
 
-  const selectedItems =
+  const groupedProducts =
     useMemo(() => {
-      return activeProducts
+      return categoryOrder
+        .map((category) => ({
+          category,
+
+          products:
+            visibleProducts.filter(
+              (product) =>
+                product.category ===
+                category,
+            ),
+        }))
         .filter(
-          (product) =>
-            (quantities[
-              product.id
-            ] ?? 0) > 0,
-        )
-        .map(
-          (
-            product,
-          ): ShopOrderItem => {
+          (group) =>
+            group.products.length > 0,
+        );
+    }, [visibleProducts]);
+
+  const selectedItems =
+    useMemo<ShopOrderItem[]>(
+      () => {
+        return availableProducts
+          .filter(
+            (product) =>
+              (quantities[
+                product.id
+              ] ?? 0) > 0,
+          )
+          .map((product) => {
             const quantity =
               quantities[
                 product.id
@@ -116,211 +165,166 @@ function ShopDialog({
                 product.price *
                 quantity,
             };
-          },
-        );
-    }, [
-      activeProducts,
-      quantities,
-    ]);
-
-  const subtotal =
-    useMemo(() => {
-      return selectedItems.reduce(
-        (
-          total,
-          item,
-        ) =>
-          total +
-          item.totalPrice,
-        0,
-      );
-    }, [selectedItems]);
+          });
+      },
+      [
+        availableProducts,
+        quantities,
+      ],
+    );
 
   const totalQuantity =
     useMemo(() => {
       return selectedItems.reduce(
-        (
-          total,
-          item,
-        ) =>
+        (total, item) =>
           total +
           item.quantity,
         0,
       );
     }, [selectedItems]);
 
+  const totalAmount =
+    useMemo(() => {
+      return selectedItems.reduce(
+        (total, item) =>
+          total +
+          item.totalPrice,
+        0,
+      );
+    }, [selectedItems]);
+
+  function getQuantity(
+    productId: number,
+  ) {
+    return (
+      quantities[productId] ?? 0
+    );
+  }
+
   function increaseQuantity(
     product: ShopProduct,
   ) {
-    if (
-      !product.available
-    ) {
+    if (!product.available) {
       return;
     }
 
     setQuantities(
-      (
-        currentQuantities,
-      ) => ({
+      (currentQuantities) => ({
         ...currentQuantities,
 
         [product.id]:
-          (
-            currentQuantities[
-              product.id
-            ] ?? 0
-          ) + 1,
+          (currentQuantities[
+            product.id
+          ] ?? 0) + 1,
       }),
     );
-
-    setError("");
   }
 
   function decreaseQuantity(
     productId: number,
   ) {
     setQuantities(
-      (
-        currentQuantities,
-      ) => {
-        const current =
+      (currentQuantities) => {
+        const currentQuantity =
           currentQuantities[
             productId
           ] ?? 0;
+
+        if (
+          currentQuantity <= 1
+        ) {
+          const updatedQuantities = {
+            ...currentQuantities,
+          };
+
+          delete updatedQuantities[
+            productId
+          ];
+
+          return updatedQuantities;
+        }
 
         return {
           ...currentQuantities,
 
           [productId]:
-            Math.max(
-              0,
-              current - 1,
-            ),
+            currentQuantity - 1,
         };
       },
     );
   }
 
-  function handleAddToBill() {
-    if (
-      selectedItems.length ===
-      0
-    ) {
-      setError(
-        "Please add at least one product.",
-      );
+  function removeSelectedItem(
+    productId: number,
+  ) {
+    setQuantities(
+      (currentQuantities) => {
+        const updatedQuantities = {
+          ...currentQuantities,
+        };
 
-      return;
-    }
+        delete updatedQuantities[
+          productId
+        ];
 
-    setError("");
-
-    onAddToBill(
-      selectedItems,
+        return updatedQuantities;
+      },
     );
   }
 
-  function renderProduct(
-    product: ShopProduct,
+  function handleAddToSession() {
+    if (
+      selectedItems.length === 0
+    ) {
+      return;
+    }
+
+    onAddToSession(
+      selectedItems,
+      totalAmount,
+    );
+  }
+
+  function handleOverlayClick(
+    event: React.MouseEvent<
+      HTMLDivElement
+    >,
   ) {
-    const quantity =
-      quantities[
-        product.id
-      ] ?? 0;
+    if (
+      event.target ===
+      event.currentTarget
+    ) {
+      onClose();
+    }
+  }
+
+  function getCategoryTitle(
+    category:
+      ShopProductCategory,
+  ) {
+    if (
+      category === "Snack"
+    ) {
+      return "Snacks & Drinks";
+    }
+
+    return "Gaming Accessories";
+  }
+
+  function getCategoryIcon(
+    category:
+      ShopProductCategory,
+  ) {
+    if (
+      category === "Snack"
+    ) {
+      return (
+        <Utensils size={18} />
+      );
+    }
 
     return (
-      <div
-        className={
-          product.available
-            ? "shop-product-card"
-            : "shop-product-card unavailable"
-        }
-        key={product.id}
-      >
-        <div className="shop-product-image">
-          {product.imageUrl ? (
-            <img
-              src={
-                product.imageUrl
-              }
-              alt={
-                product.name
-              }
-            />
-          ) : (
-            <div className="shop-product-placeholder">
-              {product.category ===
-              "Snack" ? (
-                <UtensilsCrossed
-                  size={30}
-                />
-              ) : (
-                <ShoppingBag
-                  size={30}
-                />
-              )}
-            </div>
-          )}
-
-          {!product.available && (
-            <span className="shop-out-of-stock">
-              Out of Stock
-            </span>
-          )}
-        </div>
-
-        <div className="shop-product-info">
-          <div className="shop-product-details">
-            <strong>
-              {product.name}
-            </strong>
-
-            <span>
-              ₹{product.price}
-            </span>
-          </div>
-
-          <div className="shop-quantity-control">
-            <button
-              type="button"
-              onClick={() =>
-                decreaseQuantity(
-                  product.id,
-                )
-              }
-              disabled={
-                quantity === 0
-              }
-              aria-label={`Remove one ${product.name}`}
-            >
-              <Minus
-                size={15}
-              />
-            </button>
-
-            <strong>
-              {quantity}
-            </strong>
-
-            <button
-              type="button"
-              onClick={() =>
-                increaseQuantity(
-                  product,
-                )
-              }
-              disabled={
-                !product.available
-              }
-              aria-label={`Add one ${product.name}`}
-            >
-              <Plus
-                size={15}
-              />
-            </button>
-          </div>
-        </div>
-      </div>
+      <Package size={18} />
     );
   }
 
@@ -328,217 +332,528 @@ function ShopDialog({
     <div
       className="shop-dialog-overlay"
       onMouseDown={
-        onClose
+        handleOverlayClick
       }
     >
       <div
         className="shop-dialog"
-        onMouseDown={(
-          event,
-        ) =>
-          event.stopPropagation()
-        }
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="shop-dialog-title"
       >
-        <div className="shop-dialog-header">
-          <div>
-            <div className="shop-dialog-title">
-              <ShoppingCart
-                size={22}
-              />
+        {/* =========================
+            HEADER
+        ========================== */}
 
-              <h2>
-                Shop
-              </h2>
+        <header className="shop-dialog-header">
+          <div className="shop-dialog-heading">
+            <div className="shop-dialog-heading-icon">
+              <ShoppingBag
+                size={24}
+              />
             </div>
 
-            <p>
-              {station.name}
-              {" • "}
-              {session.customer}
-            </p>
+            <div>
+              <h2 id="shop-dialog-title">
+                Add Products
+              </h2>
+
+              <p>
+                Add snacks, drinks or
+                accessories to the
+                running session.
+              </p>
+            </div>
           </div>
 
           <button
             type="button"
-            className="shop-dialog-close"
-            onClick={
-              onClose
-            }
-            aria-label="Close shop"
+            className="shop-dialog-close-button"
+            onClick={onClose}
+            aria-label="Close shop dialog"
           >
             <X size={20} />
           </button>
-        </div>
+        </header>
 
-        <div className="shop-tabs">
-          <button
-            type="button"
-            className={
-              selectedTab ===
-              "Snack"
-                ? "active"
-                : ""
-            }
-            onClick={() =>
-              setSelectedTab(
-                "Snack",
-              )
-            }
-          >
-            <UtensilsCrossed
-              size={17}
+        {/* =========================
+            SESSION INFORMATION
+        ========================== */}
+
+        <section className="shop-dialog-session">
+          <div className="shop-dialog-session-icon">
+            <Gamepad2
+              size={20}
             />
+          </div>
 
-            Menu
-          </button>
+          <div>
+            <span>
+              Active Session
+            </span>
 
+            <strong>
+              {stationName}
+            </strong>
+          </div>
+
+          <div className="shop-dialog-customer">
+            <span>
+              Customer
+            </span>
+
+            <strong>
+              {customer ||
+                "Walk-in Customer"}
+            </strong>
+          </div>
+        </section>
+
+        {/* =========================
+            CATEGORY FILTERS
+        ========================== */}
+
+        <nav
+          className="shop-category-filters"
+          aria-label="Shop product categories"
+        >
           <button
             type="button"
             className={
-              selectedTab ===
-              "Accessory"
-                ? "active"
-                : ""
+              activeCategory ===
+              "All"
+                ? "shop-category-filter active"
+                : "shop-category-filter"
             }
             onClick={() =>
-              setSelectedTab(
-                "Accessory",
+              setActiveCategory(
+                "All",
               )
             }
           >
             <ShoppingBag
-              size={17}
+              size={16}
+            />
+
+            All Products
+          </button>
+
+          <button
+            type="button"
+            className={
+              activeCategory ===
+              "Snack"
+                ? "shop-category-filter active"
+                : "shop-category-filter"
+            }
+            onClick={() =>
+              setActiveCategory(
+                "Snack",
+              )
+            }
+          >
+            <Utensils
+              size={16}
+            />
+
+            Snacks
+          </button>
+
+          <button
+            type="button"
+            className={
+              activeCategory ===
+              "Accessory"
+                ? "shop-category-filter active"
+                : "shop-category-filter"
+            }
+            onClick={() =>
+              setActiveCategory(
+                "Accessory",
+              )
+            }
+          >
+            <Package
+              size={16}
             />
 
             Accessories
           </button>
-        </div>
+        </nav>
 
-        <div className="shop-dialog-body">
-          {visibleProducts.length ===
-          0 ? (
-            <div className="shop-empty">
-              <ShoppingBag
-                size={34}
-              />
+        {/* =========================
+            MAIN CONTENT
+        ========================== */}
 
-              <strong>
-                No products
-              </strong>
+        <div className="shop-dialog-content">
+          {/* PRODUCTS */}
 
-              <span>
-                Products can
-                later be added
-                from Settings.
-              </span>
-            </div>
-          ) : (
-            <div className="shop-product-grid">
-              {visibleProducts.map(
-                renderProduct,
-              )}
-            </div>
-          )}
+          <section className="shop-products-section">
+            <div className="shop-section-title">
+              <div>
+                <h3>
+                  Available Products
+                </h3>
 
-          {selectedItems.length >
-            0 && (
-            <div className="shop-order-summary">
-              <div className="shop-order-summary-title">
-                <strong>
-                  Current Order
-                </strong>
-
-                <span>
+                <p>
                   {
-                    totalQuantity
+                    availableProducts.length
                   }{" "}
-                  item
-                  {totalQuantity ===
-                  1
-                    ? ""
-                    : "s"}
-                </span>
+                  product(s) currently
+                  available
+                </p>
               </div>
+            </div>
 
-              <div className="shop-order-lines">
-                {selectedItems.map(
-                  (item) => (
+            {groupedProducts.length ===
+            0 ? (
+              <div className="shop-products-empty">
+                <ShoppingBag
+                  size={38}
+                />
+
+                <h3>
+                  No products available
+                </h3>
+
+                <p>
+                  There are no available
+                  products in this
+                  category.
+                </p>
+              </div>
+            ) : (
+              <div className="shop-product-groups">
+                {groupedProducts.map(
+                  (group) => (
                     <div
+                      className="shop-product-group"
                       key={
-                        item.productId
+                        group.category
                       }
                     >
-                      <span>
-                        {
-                          item.quantity
-                        }{" "}
-                        ×{" "}
-                        {
-                          item.productName
-                        }
-                      </span>
+                      <div className="shop-product-group-title">
+                        {getCategoryIcon(
+                          group.category,
+                        )}
 
-                      <strong>
-                        ₹
-                        {
-                          item.totalPrice
-                        }
-                      </strong>
+                        <h3>
+                          {getCategoryTitle(
+                            group.category,
+                          )}
+                        </h3>
+
+                        <span>
+                          {
+                            group
+                              .products
+                              .length
+                          }
+                        </span>
+                      </div>
+
+                      <div className="shop-product-grid">
+                        {group.products.map(
+                          (
+                            product,
+                          ) => {
+                            const quantity =
+                              getQuantity(
+                                product.id,
+                              );
+
+                            return (
+                              <article
+                                className={
+                                  quantity >
+                                  0
+                                    ? "shop-product-card selected"
+                                    : "shop-product-card"
+                                }
+                                key={
+                                  product.id
+                                }
+                              >
+                                <div className="shop-product-image">
+                                  {product.imageUrl ? (
+                                    <img
+                                      src={
+                                        product.imageUrl
+                                      }
+                                      alt={
+                                        product.name
+                                      }
+                                    />
+                                  ) : (
+                                    <ImageOff
+                                      size={
+                                        26
+                                      }
+                                    />
+                                  )}
+                                </div>
+
+                                <div className="shop-product-details">
+                                  <span className="shop-product-category">
+                                    {
+                                      product.category
+                                    }
+                                  </span>
+
+                                  <h4>
+                                    {
+                                      product.name
+                                    }
+                                  </h4>
+
+                                  <strong className="shop-product-price">
+                                    ₹
+                                    {
+                                      product.price
+                                    }
+                                  </strong>
+                                </div>
+
+                                <div className="shop-product-quantity">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      decreaseQuantity(
+                                        product.id,
+                                      )
+                                    }
+                                    disabled={
+                                      quantity ===
+                                      0
+                                    }
+                                    aria-label={`Decrease ${product.name} quantity`}
+                                  >
+                                    <Minus
+                                      size={
+                                        15
+                                      }
+                                    />
+                                  </button>
+
+                                  <span>
+                                    {
+                                      quantity
+                                    }
+                                  </span>
+
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      increaseQuantity(
+                                        product,
+                                      )
+                                    }
+                                    aria-label={`Increase ${product.name} quantity`}
+                                  >
+                                    <Plus
+                                      size={
+                                        15
+                                      }
+                                    />
+                                  </button>
+                                </div>
+                              </article>
+                            );
+                          },
+                        )}
+                      </div>
                     </div>
                   ),
                 )}
               </div>
-            </div>
-          )}
+            )}
 
-          {error && (
-            <div className="shop-dialog-error">
-              {error}
+            {unavailableProducts.length >
+              0 && (
+              <p className="shop-unavailable-note">
+                {
+                  unavailableProducts.length
+                }{" "}
+                active product(s) are
+                currently marked as
+                unavailable and are not
+                shown.
+              </p>
+            )}
+          </section>
+
+          {/* ORDER SUMMARY */}
+
+          <aside className="shop-order-summary">
+            <div className="shop-order-summary-header">
+              <div>
+                <h3>
+                  Selected Items
+                </h3>
+
+                <p>
+                  {totalQuantity}{" "}
+                  item(s)
+                </p>
+              </div>
+
+              <ShoppingBag
+                size={20}
+              />
             </div>
-          )}
+
+            <div className="shop-selected-items">
+              {selectedItems.length ===
+              0 ? (
+                <div className="shop-selected-empty">
+                  <ShoppingBag
+                    size={34}
+                  />
+
+                  <h4>
+                    Your order is empty
+                  </h4>
+
+                  <p>
+                    Select products from
+                    the menu to add them
+                    to this session.
+                  </p>
+                </div>
+              ) : (
+                selectedItems.map(
+                  (item) => (
+                    <div
+                      className="shop-selected-item"
+                      key={
+                        item.productId
+                      }
+                    >
+                      <div className="shop-selected-item-details">
+                        <strong>
+                          {
+                            item.productName
+                          }
+                        </strong>
+
+                        <span>
+                          ₹
+                          {
+                            item.unitPrice
+                          }{" "}
+                          ×{" "}
+                          {
+                            item.quantity
+                          }
+                        </span>
+                      </div>
+
+                      <div className="shop-selected-item-total">
+                        <strong>
+                          ₹
+                          {
+                            item.totalPrice
+                          }
+                        </strong>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            removeSelectedItem(
+                              item.productId,
+                            )
+                          }
+                          aria-label={`Remove ${item.productName}`}
+                        >
+                          <X
+                            size={14}
+                          />
+                        </button>
+                      </div>
+                    </div>
+                  ),
+                )
+              )}
+            </div>
+
+            <div className="shop-order-total">
+              <div>
+                <span>
+                  Items
+                </span>
+
+                <strong>
+                  {totalQuantity}
+                </strong>
+              </div>
+
+              <div>
+                <span>
+                  Subtotal
+                </span>
+
+                <strong>
+                  ₹{totalAmount}
+                </strong>
+              </div>
+
+              <div className="shop-order-grand-total">
+                <span>
+                  Total
+                </span>
+
+                <strong>
+                  ₹{totalAmount}
+                </strong>
+              </div>
+            </div>
+          </aside>
         </div>
 
-        <div className="shop-dialog-footer">
-          <div className="shop-dialog-total">
+        {/* =========================
+            FOOTER
+        ========================== */}
+
+        <footer className="shop-dialog-footer">
+          <div className="shop-dialog-footer-summary">
             <span>
-              Subtotal
+              {totalQuantity} selected
+              item(s)
             </span>
 
             <strong>
-              ₹{subtotal}
+              ₹{totalAmount}
             </strong>
           </div>
 
-          <div className="shop-dialog-actions">
+          <div className="shop-dialog-footer-actions">
             <button
               type="button"
-              className="shop-cancel-button"
-              onClick={
-                onClose
-              }
+              className="shop-dialog-cancel-button"
+              onClick={onClose}
             >
               Cancel
             </button>
 
             <button
               type="button"
-              className="shop-add-button"
+              className="shop-dialog-submit-button"
               onClick={
-                handleAddToBill
+                handleAddToSession
               }
               disabled={
                 selectedItems.length ===
                 0
               }
             >
-              <ShoppingCart
-                size={16}
+              <ShoppingBag
+                size={17}
               />
 
-              Add to Bill
+              Add to Session
             </button>
           </div>
-        </div>
+        </footer>
       </div>
     </div>
   );

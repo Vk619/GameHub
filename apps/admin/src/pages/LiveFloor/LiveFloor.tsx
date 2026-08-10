@@ -19,16 +19,35 @@ import StationSessionDialog from "../../components/StationSessionDialog/StationS
 import ExtendSessionDialog from "../../components/ExtendSessionDialog/ExtendSessionDialog";
 import ShopDialog from "../../components/ShopDialog/ShopDialog";
 import CouponDialog from "../../components/CouponDialog/CouponDialog";
+import ViewBillDialog from "../../components/ViewBillDialog/ViewBillDialog";
 
-import { useStationContext } from "../../context/StationContext";
-import { useStationSessionContext } from "../../context/StationSessionContext";
-import { useShopOrderContext } from "../../context/ShopOrderContext";
+import {
+  useStationContext,
+} from "../../context/StationContext";
 
-import { stationCategories } from "../../data/stationCategories";
+import {
+  useStationSessionContext,
+} from "../../context/StationSessionContext";
 
-import type { GamingStationStatus } from "../../types/GamingStation";
-import type { TimePackage } from "../../types/TimePackage";
-import type { ShopOrderItem } from "../../types/ShopOrder";
+import {
+  useShopOrderContext,
+} from "../../context/ShopOrderContext";
+
+import {
+  stationCategories,
+} from "../../data/stationCategories";
+
+import type {
+  GamingStationStatus,
+} from "../../types/GamingStation";
+
+import type {
+  TimePackage,
+} from "../../types/TimePackage";
+
+import type {
+  ShopOrderItem,
+} from "../../types/ShopOrder";
 
 type StationFilter =
   | "All"
@@ -49,6 +68,7 @@ function LiveFloor() {
 
   const {
     createOrder,
+    getOrdersBySessionId,
   } = useShopOrderContext();
 
   const [
@@ -59,39 +79,48 @@ function LiveFloor() {
   const [
     filter,
     setFilter,
-  ] = useState<StationFilter>("All");
+  ] =
+    useState<StationFilter>(
+      "All",
+    );
 
-  /*
-    Start Session dialog
-  */
   const [
     selectedStationId,
     setSelectedStationId,
-  ] = useState<number | null>(null);
+  ] = useState<
+    number | null
+  >(null);
 
-  /*
-    Extend Session dialog
-  */
   const [
     extendStationId,
     setExtendStationId,
-  ] = useState<number | null>(null);
+  ] = useState<
+    number | null
+  >(null);
 
-  /*
-    Shop dialog
-  */
   const [
     shopStationId,
     setShopStationId,
-  ] = useState<number | null>(null);
+  ] = useState<
+    number | null
+  >(null);
 
-  /*
-    Coupon dialog
-  */
   const [
     couponStationId,
     setCouponStationId,
-  ] = useState<number | null>(null);
+  ] = useState<
+    number | null
+  >(null);
+
+  /*
+    View Bill dialog
+  */
+  const [
+    billStationId,
+    setBillStationId,
+  ] = useState<
+    number | null
+  >(null);
 
   /*
     START SESSION DATA
@@ -175,6 +204,31 @@ function LiveFloor() {
           couponStation.id,
         ) ?? null
       : null;
+
+  /*
+    VIEW BILL DATA
+  */
+
+  const billStation =
+    stations.find(
+      (station) =>
+        station.id ===
+        billStationId,
+    ) ?? null;
+
+  const billActiveSession =
+    billStation
+      ? getActiveSessionByStationId(
+          billStation.id,
+        ) ?? null
+      : null;
+
+  const billOrders =
+    billActiveSession
+      ? getOrdersBySessionId(
+          billActiveSession.id,
+        )
+      : [];
 
   /*
     ACTIVE STATIONS
@@ -429,12 +483,16 @@ function LiveFloor() {
 
   function handleAddShopToBill(
     items: ShopOrderItem[],
+    _totalAmount: number,
   ) {
-    if (!shopStation) {
+    if (
+      !shopStation ||
+      !shopActiveSession
+    ) {
       return;
     }
 
-    const result =
+    const orderResult =
       createOrder({
         stationId:
           shopStation.id,
@@ -442,10 +500,10 @@ function LiveFloor() {
         items,
       });
 
-    if (!result.success) {
+    if (!orderResult.success) {
       window.alert(
-        result.message ??
-          "Unable to add shop order.",
+        orderResult.message ??
+          "Unable to create the shop order.",
       );
 
       return;
@@ -477,6 +535,31 @@ function LiveFloor() {
     }
 
     setCouponStationId(
+      stationId,
+    );
+  }
+
+  /*
+    VIEW BILL
+  */
+
+  function handleOpenViewBill(
+    stationId: number,
+  ) {
+    const activeSession =
+      getActiveSessionByStationId(
+        stationId,
+      );
+
+    if (!activeSession) {
+      window.alert(
+        "No active session was found for this station.",
+      );
+
+      return;
+    }
+
+    setBillStationId(
       stationId,
     );
   }
@@ -542,9 +625,7 @@ function LiveFloor() {
         </div>
 
         <div className="search-box">
-          <Search
-            size={18}
-          />
+          <Search size={18} />
 
           <input
             type="text"
@@ -554,8 +635,7 @@ function LiveFloor() {
               event,
             ) =>
               setSearch(
-                event.target
-                  .value,
+                event.target.value,
               )
             }
           />
@@ -567,9 +647,7 @@ function LiveFloor() {
       <div className="summary-grid">
         <SummaryCard
           icon={
-            <Gamepad2
-              size={28}
-            />
+            <Gamepad2 size={28} />
           }
           title="Total Stations"
           value={
@@ -579,9 +657,7 @@ function LiveFloor() {
 
         <SummaryCard
           icon={
-            <Monitor
-              size={28}
-            />
+            <Monitor size={28} />
           }
           title="In Use"
           value={
@@ -591,9 +667,7 @@ function LiveFloor() {
 
         <SummaryCard
           icon={
-            <Users
-              size={28}
-            />
+            <Users size={28} />
           }
           title="Available"
           value={
@@ -626,9 +700,7 @@ function LiveFloor() {
             (status) => (
               <button
                 type="button"
-                key={
-                  status
-                }
+                key={status}
                 className={
                   filter ===
                   status
@@ -674,9 +746,7 @@ function LiveFloor() {
       {filteredStations.length ===
       0 ? (
         <div className="live-empty">
-          <Gamepad2
-            size={38}
-          />
+          <Gamepad2 size={38} />
 
           <h3>
             No stations found
@@ -692,15 +762,11 @@ function LiveFloor() {
           {filteredStations.map(
             (station) => (
               <div
-                key={
-                  station.id
-                }
+                key={station.id}
                 className="pc-grid-item"
               >
                 <StationCard
-                  station={
-                    station
-                  }
+                  station={station}
                   onStart={
                     handleOpenStartDialog
                   }
@@ -712,6 +778,9 @@ function LiveFloor() {
                   }
                   onCoupon={
                     handleOpenCoupon
+                  }
+                  onViewBill={
+                    handleOpenViewBill
                   }
                   onEnd={
                     handleEnd
@@ -776,18 +845,18 @@ function LiveFloor() {
       {shopStation &&
         shopActiveSession && (
           <ShopDialog
-            station={
-              shopStation
+            stationName={
+              shopStation.name
             }
-            session={
-              shopActiveSession
+            customer={
+              shopActiveSession.customer
             }
             onClose={() =>
               setShopStationId(
                 null,
               )
             }
-            onAddToBill={
+            onAddToSession={
               handleAddShopToBill
             }
           />
@@ -806,6 +875,28 @@ function LiveFloor() {
             }
             onClose={() =>
               setCouponStationId(
+                null,
+              )
+            }
+          />
+        )}
+
+      {/* VIEW BILL DIALOG */}
+
+      {billStation &&
+        billActiveSession && (
+          <ViewBillDialog
+            station={
+              billStation
+            }
+            session={
+              billActiveSession
+            }
+            orders={
+              billOrders
+            }
+            onClose={() =>
+              setBillStationId(
                 null,
               )
             }

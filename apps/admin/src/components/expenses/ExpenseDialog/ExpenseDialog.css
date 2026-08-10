@@ -1,0 +1,324 @@
+.expense-dialog-backdrop {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.76);
+  backdrop-filter: blur(8px);
+}
+
+.expense-dialog {
+  width: min(100%, 720px);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  border: 1px solid rgba(212, 175, 55, 0.23);
+  border-radius: 22px;
+  background:
+    radial-gradient(
+      circle at 90% 0%,
+      rgba(212, 175, 55, 0.1),
+      transparent 34%
+    ),
+    #111111;
+  color: #f4f4f4;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.58),
+    0 0 45px rgba(212, 175, 55, 0.06);
+}
+
+.expense-dialog-header {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(17, 17, 17, 0.95);
+  backdrop-filter: blur(12px);
+}
+
+.expense-dialog-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.expense-dialog-heading-icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  border-radius: 14px;
+  background: rgba(212, 175, 55, 0.09);
+  color: #e0bd43;
+}
+
+.expense-dialog-heading h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.expense-dialog-heading p {
+  margin: 5px 0 0;
+  color: #858585;
+  font-size: 12px;
+}
+
+.expense-dialog-close {
+  display: grid;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.025);
+  color: #a5a5a5;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.expense-dialog-close:hover {
+  border-color: rgba(212, 175, 55, 0.25);
+  background: rgba(212, 175, 55, 0.07);
+  color: #e0bd43;
+}
+
+.expense-dialog-form {
+  padding: 24px;
+}
+
+.expense-dialog-amount-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+  padding: 17px 18px;
+  border: 1px solid rgba(212, 175, 55, 0.17);
+  border-radius: 15px;
+  background: rgba(212, 175, 55, 0.055);
+}
+
+.expense-dialog-amount-preview span {
+  color: #9b9b9b;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.expense-dialog-amount-preview strong {
+  color: #e4c44e;
+  font-size: 22px;
+}
+
+.expense-dialog-error-banner {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 104, 104, 0.25);
+  border-radius: 11px;
+  background: rgba(255, 75, 75, 0.08);
+  color: #ffadad;
+  font-size: 12px;
+}
+
+.expense-dialog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.expense-dialog-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.expense-dialog-field-wide {
+  grid-column: 1 / -1;
+}
+
+.expense-dialog-field > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #b3b3b3;
+  font-size: 12px;
+  font-weight: 680;
+}
+
+.expense-dialog-field > span svg {
+  color: #c9aa3d;
+}
+
+.expense-dialog-field input,
+.expense-dialog-field select,
+.expense-dialog-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  border-radius: 11px;
+  outline: none;
+  background: #171717;
+  color: #f0f0f0;
+  font: inherit;
+  font-size: 13px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.expense-dialog-field input,
+.expense-dialog-field select {
+  height: 45px;
+  padding: 0 13px;
+}
+
+.expense-dialog-field textarea {
+  min-height: 104px;
+  padding: 13px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.expense-dialog-field input::placeholder,
+.expense-dialog-field textarea::placeholder {
+  color: #5f5f5f;
+}
+
+.expense-dialog-field input:focus,
+.expense-dialog-field select:focus,
+.expense-dialog-field textarea:focus {
+  border-color: rgba(212, 175, 55, 0.52);
+  background: #191919;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.08);
+}
+
+.expense-dialog-field input[aria-invalid="true"] {
+  border-color: rgba(255, 97, 97, 0.48);
+}
+
+.expense-dialog-field small {
+  color: #ff9d9d;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.expense-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 11px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.065);
+}
+
+.expense-dialog-button {
+  min-width: 118px;
+  height: 43px;
+  padding: 0 17px;
+  border-radius: 11px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 760;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.expense-dialog-button.secondary {
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.025);
+  color: #bcbcbc;
+}
+
+.expense-dialog-button.primary {
+  border: 1px solid #d3b03c;
+  background: linear-gradient(
+    135deg,
+    #e2c04b,
+    #b78b19
+  );
+  color: #15110a;
+  box-shadow: 0 8px 20px rgba(212, 175, 55, 0.15);
+}
+
+.expense-dialog-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.expense-dialog-button.secondary:hover {
+  border-color: rgba(212, 175, 55, 0.23);
+  color: #e2c04b;
+}
+
+.expense-dialog-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.expense-dialog-button:focus-visible,
+.expense-dialog-close:focus-visible {
+  outline: 2px solid rgba(236, 199, 77, 0.86);
+  outline-offset: 3px;
+}
+
+@media (max-width: 650px) {
+  .expense-dialog-backdrop {
+    padding: 12px;
+  }
+
+  .expense-dialog {
+    max-height: calc(100vh - 24px);
+    border-radius: 17px;
+  }
+
+  .expense-dialog-header,
+  .expense-dialog-form {
+    padding: 18px;
+  }
+
+  .expense-dialog-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .expense-dialog-field-wide {
+    grid-column: auto;
+  }
+
+  .expense-dialog-footer {
+    flex-direction: column-reverse;
+  }
+
+  .expense-dialog-button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expense-dialog-close,
+  .expense-dialog-button,
+  .expense-dialog-field input,
+  .expense-dialog-field select,
+  .expense-dialog-field textarea {
+    transition: none;
+  }
+}

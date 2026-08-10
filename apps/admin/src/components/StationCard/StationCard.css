@@ -798,3 +798,23 @@
       0.13
     );
 }
+.station-action-bill {
+  border:
+    1px solid
+    rgba(212, 175, 55, 0.35);
+
+  background:
+    rgba(212, 175, 55, 0.09);
+
+  color: #e5c34f;
+}
+
+.station-action-bill:hover {
+  border-color:
+    rgba(212, 175, 55, 0.7);
+
+  background:
+    rgba(212, 175, 55, 0.17);
+
+  color: #f5d76e;
+}
