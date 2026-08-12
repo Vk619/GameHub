@@ -22,6 +22,7 @@ import type {
   Coupon,
   CouponUsageEvent,
 } from "../types/couponTypes";
+import PromotionPreviewPanel from "./PromotionPreviewPanel";
 
 interface Props {
   coupons: Coupon[];
@@ -239,6 +240,12 @@ export default function CouponReports({
           </table>
         </div>
       </section>
+
+      <PromotionPreviewPanel
+        coupons={coupons}
+        events={events}
+        currencySymbol={currencySymbol}
+      />
 
       <section className="analytics-panel">
         <div className="analytics-panel__header">

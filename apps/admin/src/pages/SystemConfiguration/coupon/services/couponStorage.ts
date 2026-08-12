@@ -1,5 +1,6 @@
 import type {
   Coupon,
+  CouponAdvancedRules,
   CouponApplicability,
   CouponRewardConfiguration,
   CouponState,
@@ -26,6 +27,21 @@ export function createDefaultRewardConfiguration(): CouponRewardConfiguration {
     rewardGamingMinutes: 30,
     freeProductId: "",
     freeProductQuantity: 1,
+  };
+}
+
+
+export function createDefaultAdvancedRules(): CouponAdvancedRules {
+  return {
+    stackingMode: "exclusive",
+    compatibleCouponIds: [],
+    incompatibleCouponIds: [],
+    priority: 100,
+    dailyUsageLimit: null,
+    weeklyUsageLimit: null,
+    monthlyUsageLimit: null,
+    autoDisableOnUsageLimit: true,
+    autoDisableOnExpiry: true,
   };
 }
 
@@ -89,6 +105,11 @@ function seeds(): Coupon[] {
         shopItems: false,
         customerType: "new",
       },
+      advancedRules: {
+        ...createDefaultAdvancedRules(),
+        stackingMode: "selected",
+        priority: 50,
+      },
       createdAt: timestamp,
       updatedAt: timestamp,
     },
@@ -119,6 +140,11 @@ function seeds(): Coupon[] {
         startTime: "14:00",
         endTime: "17:00",
         minimumGamingMinutes: 60,
+      },
+      advancedRules: {
+        ...createDefaultAdvancedRules(),
+        stackingMode: "exclusive",
+        priority: 20,
       },
       createdAt: timestamp,
       updatedAt: timestamp,
@@ -153,6 +179,10 @@ function migrate(value: unknown): Coupon | null {
     applicability: {
       ...createDefaultApplicability(),
       ...(coupon.applicability ?? {}),
+    },
+    advancedRules: {
+      ...createDefaultAdvancedRules(),
+      ...(coupon.advancedRules ?? {}),
     },
     createdAt: coupon.createdAt ?? new Date().toISOString(),
     updatedAt: coupon.updatedAt ?? new Date().toISOString(),

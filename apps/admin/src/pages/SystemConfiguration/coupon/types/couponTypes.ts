@@ -83,6 +83,7 @@ export interface Coupon {
   usedCount: number;
   isActive: boolean;
   applicability: CouponApplicability;
+  advancedRules: CouponAdvancedRules;
   createdAt: string;
   updatedAt: string;
 }
@@ -163,4 +164,53 @@ export interface CouponPerformanceRow {
   totalDiscount: number;
   averageBillValue: number;
   lastUsedAt: string | null;
+}
+
+
+export type PromotionStackingMode =
+  | "exclusive"
+  | "stackable"
+  | "selected";
+
+export interface CouponAdvancedRules {
+  stackingMode: PromotionStackingMode;
+  compatibleCouponIds: string[];
+  incompatibleCouponIds: string[];
+  priority: number;
+  dailyUsageLimit: number | null;
+  weeklyUsageLimit: number | null;
+  monthlyUsageLimit: number | null;
+  autoDisableOnUsageLimit: boolean;
+  autoDisableOnExpiry: boolean;
+}
+
+export interface PromotionConflict {
+  couponId: string;
+  couponName: string;
+  reasons: string[];
+  severity: "warning" | "critical";
+}
+
+export interface PromotionPreviewInput {
+  billAmount: number;
+  gamingMinutes: number;
+  customerType: CustomerType;
+  channel:
+    | "walk_in"
+    | "live_floor"
+    | "booking"
+    | "gaming"
+    | "shop";
+  day: WeekDay;
+  time: string;
+  selectedCouponIds: string[];
+}
+
+export interface PromotionPreviewResult {
+  appliedCouponIds: string[];
+  rejectedCouponIds: string[];
+  originalBill: number;
+  totalDiscount: number;
+  finalBill: number;
+  messages: string[];
 }

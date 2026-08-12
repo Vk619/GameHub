@@ -1,7 +1,8 @@
 import { Save, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
+  createDefaultAdvancedRules,
   createDefaultApplicability,
   createDefaultRewardConfiguration,
   generateCouponId,
@@ -11,6 +12,8 @@ import {
   loadShopProductOptions,
 } from "../services/shopProductReader";
 import { loadPcGroupOptions } from "../services/pcGroupReader";
+import { detectPromotionConflicts } from "../services/promotionEngine";
+import AdvancedRulesSection from "./AdvancedRulesSection";
 import type {
   Coupon,
   CouponDiscountType,
@@ -69,6 +72,7 @@ function blankCoupon(): Coupon {
     usedCount: 0,
     isActive: true,
     applicability: createDefaultApplicability(),
+    advancedRules: createDefaultAdvancedRules(),
     createdAt: timestamp,
     updatedAt: timestamp,
   };
@@ -178,6 +182,22 @@ function validate(coupon: Coupon, coupons: Coupon[]) {
     errors.timeWindow = "Start and end times are required.";
   }
 
+  const advanced = coupon.advancedRules;
+
+  if (!Number.isInteger(advanced.priority) || advanced.priority < 1) {
+    errors.priority = "Priority must be a whole number greater than zero.";
+  }
+
+  for (const [field, value] of [
+    ["dailyUsageLimit", advanced.dailyUsageLimit],
+    ["weeklyUsageLimit", advanced.weeklyUsageLimit],
+    ["monthlyUsageLimit", advanced.monthlyUsageLimit],
+  ] as const) {
+    if (value !== null && value < 1) {
+      errors[field] = "Usage limit must be at least 1.";
+    }
+  }
+
   return errors;
 }
 
@@ -192,6 +212,7 @@ export default function CouponDialog({
 }: Props) {
   const [draft, setDraft] = useState<Coupon>(blankCoupon);
   const [errors, setErrors] = useState<Errors>({});
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   const products = useMemo(() => loadShopProductOptions(), [open]);
   const categories = useMemo(() => loadProductCategoryOptions(), [open]);
@@ -212,11 +233,27 @@ export default function CouponDialog({
               ...createDefaultApplicability(),
               ...coupon.applicability,
             },
+            advancedRules: {
+              ...createDefaultAdvancedRules(),
+              ...coupon.advancedRules,
+            },
           }
         : blankCoupon(),
     );
     setErrors({});
   }, [coupon, open]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+
+    if (!dialog) {
+      return;
+    }
+
+    if (open && !dialog.open) {
+      dialog.showModal();
+    }
+  }, [open]);
 
   if (!open) return null;
 
@@ -254,6 +291,25 @@ export default function CouponDialog({
       gamingScope: undefined,
       validDays: undefined,
       timeWindow: undefined,
+    }));
+  };
+
+  const setAdvancedRule = <
+    K extends keyof Coupon["advancedRules"],
+  >(
+    field: K,
+    value: Coupon["advancedRules"][K],
+  ) => {
+    setDraft((current) => ({
+      ...current,
+      advancedRules: {
+        ...current.advancedRules,
+        [field]: value,
+      },
+    }));
+    setErrors((current) => ({
+      ...current,
+      [field]: undefined,
     }));
   };
 
@@ -327,9 +383,54 @@ export default function CouponDialog({
 
   const reward = draft.rewardConfiguration;
   const rules = draft.applicability;
+  const conflicts = detectPromotionConflicts(draft, coupons);
 
   return (
-    <div className="dialog-backdrop" role="presentation" onMouseDown={onClose}>
+    <dialog
+      ref={dialogRef}
+      aria-label={coupon ? "Edit promotion" : "Create promotion"}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
+      style={{
+        position: "fixed",
+        inset: 0,
+        width: "100vw",
+        height: "100vh",
+        maxWidth: "none",
+        maxHeight: "none",
+        margin: 0,
+        padding: 0,
+        border: 0,
+        background: "rgba(0, 0, 0, 0.72)",
+        overflow: "hidden",
+      }}
+    >
+      <div
+        className="dialog-backdrop"
+        role="presentation"
+        style={{
+          position: "absolute",
+          inset: 0,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "24px",
+          background: "rgba(0, 0, 0, 0.72)",
+          backdropFilter: "blur(6px)",
+        }}
+        onMouseDown={(event) => {
+          if (event.target === event.currentTarget) {
+            onClose();
+          }
+        }}
+      >
       <section
         className="coupon-dialog"
         role="dialog"
@@ -338,7 +439,7 @@ export default function CouponDialog({
       >
         <header className="coupon-dialog__header">
           <div>
-            <p>Step 8.4 · Part 3</p>
+            <p>Step 8.4 · Part 4</p>
             <h2>{coupon ? "Edit promotion" : "Create promotion"}</h2>
           </div>
 
@@ -923,9 +1024,17 @@ export default function CouponDialog({
             </div>
           </section>
 
+          <AdvancedRulesSection
+            draft={draft}
+            coupons={coupons}
+            conflicts={conflicts}
+            errors={errors}
+            onChange={setAdvancedRule}
+          />
+
           <section className="form-section">
             <div className="form-section__title">
-              <strong>6. General rules</strong>
+              <strong>7. General rules</strong>
               <span>Dates, bill threshold and usage limits.</span>
             </div>
 
@@ -1048,6 +1157,7 @@ export default function CouponDialog({
           </button>
         </footer>
       </section>
-    </div>
+      </div>
+    </dialog>
   );
 }

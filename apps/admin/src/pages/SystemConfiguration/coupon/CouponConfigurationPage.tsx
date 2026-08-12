@@ -5,7 +5,7 @@ import {
   Search,
   TicketPercent,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import CouponDialog from "./components/CouponDialog";
 import CouponReports from "./components/CouponReports";
@@ -13,6 +13,7 @@ import CouponSummaryCards from "./components/CouponSummaryCards";
 import CouponTable from "./components/CouponTable";
 import { CouponProvider, useCoupons } from "./context/CouponContext";
 import { loadCouponUsageEvents } from "./services/couponAnalytics";
+import { applyAutoDisableRules } from "./services/promotionEngine";
 import { loadShopProductOptions } from "./services/shopProductReader";
 import type {
   Coupon,
@@ -44,6 +45,7 @@ function Content({ currencySymbol }: Props) {
     deleteCoupon,
     toggleCouponStatus,
     resetCoupons,
+    replaceCoupons,
   } = useCoupons();
 
   const [activeTab, setActiveTab] = useState<ViewTab>("promotions");
@@ -59,6 +61,20 @@ function Content({ currencySymbol }: Props) {
   );
 
   const products = useMemo(() => loadShopProductOptions(), [dialogOpen]);
+
+  useEffect(() => {
+    const maintained = applyAutoDisableRules(
+      state.coupons,
+      usageEvents,
+    );
+
+    if (JSON.stringify(maintained) !== JSON.stringify(state.coupons)) {
+      replaceCoupons(maintained);
+      setNotice(
+        "One or more promotions were auto-disabled by expiry or usage rules.",
+      );
+    }
+  }, [replaceCoupons, state.coupons, usageEvents]);
 
   const summary = useMemo(() => {
     const statuses = state.coupons.map(getStatus);
