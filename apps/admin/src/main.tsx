@@ -6,6 +6,10 @@ import App from "./App";
 import "./styles/globals.css";
 
 import {
+  UserProvider,
+} from "./context/UserContext";
+
+import {
   PcProvider,
 } from "./context/PcContext";
 
@@ -51,26 +55,28 @@ ReactDOM.createRoot(
   )!,
 ).render(
   <React.StrictMode>
-    <PcProvider>
-      <StationProvider>
-        <StationSessionProvider>
-          <ShopProvider>
-            <ShopOrderProvider>
-              <CouponProvider>
-                <WalkInSaleProvider>
-                  <BookingProvider>
-                    <ExpenseProvider>
-                      <BudgetProvider>
-                        <App />
-                      </BudgetProvider>
-                    </ExpenseProvider>
-                  </BookingProvider>
-                </WalkInSaleProvider>
-              </CouponProvider>
-            </ShopOrderProvider>
-          </ShopProvider>
-        </StationSessionProvider>
-      </StationProvider>
-    </PcProvider>
+    <UserProvider>
+      <PcProvider>
+        <StationProvider>
+          <StationSessionProvider>
+            <ShopProvider>
+              <ShopOrderProvider>
+                <CouponProvider>
+                  <WalkInSaleProvider>
+                    <BookingProvider>
+                      <ExpenseProvider>
+                        <BudgetProvider>
+                          <App />
+                        </BudgetProvider>
+                      </ExpenseProvider>
+                    </BookingProvider>
+                  </WalkInSaleProvider>
+                </CouponProvider>
+              </ShopOrderProvider>
+            </ShopProvider>
+          </StationSessionProvider>
+        </StationProvider>
+      </PcProvider>
+    </UserProvider>
   </React.StrictMode>,
 );

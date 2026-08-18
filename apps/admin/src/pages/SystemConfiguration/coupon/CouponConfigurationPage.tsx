@@ -11,6 +11,8 @@ import CouponDialog from "./components/CouponDialog";
 import CouponReports from "./components/CouponReports";
 import CouponSummaryCards from "./components/CouponSummaryCards";
 import CouponTable from "./components/CouponTable";
+import ExportToolbar from "../../../components/ExportToolbar/ExportToolbar";
+import type { ExportColumn } from "../../../utils/export/exportTypes";
 import { CouponProvider, useCoupons } from "./context/CouponContext";
 import { loadCouponUsageEvents } from "./services/couponAnalytics";
 import { applyAutoDisableRules } from "./services/promotionEngine";
@@ -60,6 +62,11 @@ function Content({ currencySymbol }: Props) {
     loadCouponUsageEvents(state.coupons),
   );
 
+  const [
+    exportVisibleCoupons,
+    setExportVisibleCoupons,
+  ] = useState<Coupon[]>([]);
+
   const products = useMemo(() => loadShopProductOptions(), [dialogOpen]);
 
   useEffect(() => {
@@ -86,6 +93,112 @@ function Content({ currencySymbol }: Props) {
       expired: statuses.filter((status) => status === "expired").length,
     };
   }, [state.coupons]);
+
+
+  const couponExportColumns =
+    useMemo<ExportColumn<Coupon>[]>(
+      () => [
+        { header: "Promotion ID", value: (coupon) => coupon.id },
+        { header: "Mode", value: (coupon) => coupon.mode },
+        { header: "Code", value: (coupon) => coupon.code },
+        { header: "Name", value: (coupon) => coupon.name },
+        { header: "Description", value: (coupon) => coupon.description },
+        {
+          header: "Discount Type",
+          value: (coupon) => coupon.discountType.replaceAll("_", " "),
+        },
+        { header: "Discount Value", value: (coupon) => coupon.discountValue },
+        {
+          header: "Maximum Discount",
+          value: (coupon) => coupon.maximumDiscount ?? "",
+        },
+        { header: "Minimum Bill", value: (coupon) => coupon.minimumBill },
+        { header: "Start Date", value: (coupon) => coupon.startDate },
+        { header: "End Date", value: (coupon) => coupon.endDate },
+        {
+          header: "Usage Limit",
+          value: (coupon) => coupon.usageLimit ?? "",
+        },
+        {
+          header: "Per Customer Limit",
+          value: (coupon) => coupon.perCustomerUsageLimit ?? "",
+        },
+        { header: "Used Count", value: (coupon) => coupon.usedCount },
+        { header: "Status", value: (coupon) => getStatus(coupon) },
+        {
+          header: "Walk-In Sales",
+          value: (coupon) => coupon.applicability.walkInSales ? "Yes" : "No",
+        },
+        {
+          header: "Live Floor",
+          value: (coupon) => coupon.applicability.liveFloor ? "Yes" : "No",
+        },
+        {
+          header: "Bookings",
+          value: (coupon) => coupon.applicability.bookings ? "Yes" : "No",
+        },
+        {
+          header: "Gaming Charges",
+          value: (coupon) => coupon.applicability.gamingCharges ? "Yes" : "No",
+        },
+        {
+          header: "Shop Items",
+          value: (coupon) => coupon.applicability.shopItems ? "Yes" : "No",
+        },
+        {
+          header: "Customer Type",
+          value: (coupon) => coupon.applicability.customerType,
+        },
+        {
+          header: "Valid Days",
+          value: (coupon) => coupon.applicability.validDays.join(", "),
+        },
+        {
+          header: "Time Restriction",
+          value: (coupon) =>
+            coupon.applicability.timeRestrictionEnabled
+              ? `${coupon.applicability.startTime}-${coupon.applicability.endTime}`
+              : "No",
+        },
+        {
+          header: "Minimum Gaming Minutes",
+          value: (coupon) => coupon.applicability.minimumGamingMinutes,
+        },
+        {
+          header: "Stacking Mode",
+          value: (coupon) => coupon.advancedRules.stackingMode,
+        },
+        {
+          header: "Priority",
+          value: (coupon) => coupon.advancedRules.priority,
+        },
+        {
+          header: "Daily Usage Limit",
+          value: (coupon) => coupon.advancedRules.dailyUsageLimit ?? "",
+        },
+        {
+          header: "Weekly Usage Limit",
+          value: (coupon) => coupon.advancedRules.weeklyUsageLimit ?? "",
+        },
+        {
+          header: "Monthly Usage Limit",
+          value: (coupon) => coupon.advancedRules.monthlyUsageLimit ?? "",
+        },
+        {
+          header: "Auto Disable On Usage",
+          value: (coupon) =>
+            coupon.advancedRules.autoDisableOnUsageLimit ? "Yes" : "No",
+        },
+        {
+          header: "Auto Disable On Expiry",
+          value: (coupon) =>
+            coupon.advancedRules.autoDisableOnExpiry ? "Yes" : "No",
+        },
+        { header: "Created At", value: (coupon) => coupon.createdAt },
+        { header: "Updated At", value: (coupon) => coupon.updatedAt },
+      ],
+      [],
+    );
 
   const visibleCoupons = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -258,11 +371,23 @@ function Content({ currencySymbol }: Props) {
 
             <div className="catalogue-summary">
               <TicketPercent size={18} />
-              Showing {visibleCoupons.length} of {state.coupons.length} promotions
+              Showing {exportVisibleCoupons.length} of {state.coupons.length} promotions
+            </div>
+
+            <div className="coupon-export-wrapper">
+              <ExportToolbar
+                rows={visibleCoupons}
+                columns={couponExportColumns}
+                moduleName="Promotions"
+                sheetName="Promotions"
+                initialPreset="all"
+                getRowDate={(coupon) => coupon.createdAt}
+                onFilteredRowsChange={setExportVisibleCoupons}
+              />
             </div>
 
             <CouponTable
-              coupons={visibleCoupons}
+              coupons={exportVisibleCoupons}
               products={products}
               currencySymbol={currencySymbol}
               onEdit={(coupon) => {

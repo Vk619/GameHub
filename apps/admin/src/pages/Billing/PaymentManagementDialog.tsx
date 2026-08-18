@@ -26,6 +26,9 @@ type Mode =
 
 interface Props {
   record: BillingRecord;
+  canCollect: boolean;
+  canDiscount: boolean;
+  canRefund: boolean;
   onClose: () => void;
   onCollect: (
     cash: number,
@@ -62,6 +65,9 @@ function num(value: string): number {
 
 function PaymentManagementDialog({
   record,
+  canCollect,
+  canDiscount,
+  canRefund,
   onClose,
   onCollect,
   onDiscount,
@@ -125,6 +131,13 @@ function PaymentManagementDialog({
     setError("");
 
     if (mode === "collect") {
+      if (!canCollect) {
+        setError(
+          "You do not have permission to collect payments.",
+        );
+        return;
+      }
+
       if (record.balanceAmount <= 0) {
         setError(
           "This bill has no pending balance.",
@@ -160,6 +173,13 @@ function PaymentManagementDialog({
     }
 
     if (mode === "discount") {
+      if (!canDiscount) {
+        setError(
+          "You do not have permission to apply discounts.",
+        );
+        return;
+      }
+
       const amount =
         num(discountAmount);
 
@@ -199,6 +219,13 @@ function PaymentManagementDialog({
       onDiscount(
         amount,
         couponCode,
+      );
+      return;
+    }
+
+    if (!canRefund) {
+      setError(
+        "You do not have permission to issue refunds.",
       );
       return;
     }
@@ -335,54 +362,60 @@ function PaymentManagementDialog({
         </div>
 
         <nav className="payment-manager-tabs">
-          <button
-            type="button"
-            className={
-              mode === "collect"
-                ? "active"
-                : ""
-            }
-            onClick={() =>
-              setMode("collect")
-            }
-          >
-            <Banknote size={16} />
-            Collect
-          </button>
+          {canCollect && (
+            <button
+              type="button"
+              className={
+                mode === "collect"
+                  ? "active"
+                  : ""
+              }
+              onClick={() =>
+                setMode("collect")
+              }
+            >
+              <Banknote size={16} />
+              Collect
+            </button>
+          )}
 
-          <button
-            type="button"
-            className={
-              mode === "discount"
-                ? "active"
-                : ""
-            }
-            onClick={() =>
-              setMode("discount")
-            }
-          >
-            <BadgePercent size={16} />
-            Discount
-          </button>
+          {canDiscount && (
+            <button
+              type="button"
+              className={
+                mode === "discount"
+                  ? "active"
+                  : ""
+              }
+              onClick={() =>
+                setMode("discount")
+              }
+            >
+              <BadgePercent size={16} />
+              Discount
+            </button>
+          )}
 
-          <button
-            type="button"
-            className={
-              mode === "refund"
-                ? "active"
-                : ""
-            }
-            onClick={() =>
-              setMode("refund")
-            }
-          >
-            <RotateCcw size={16} />
-            Refund
-          </button>
+          {canRefund && (
+            <button
+              type="button"
+              className={
+                mode === "refund"
+                  ? "active"
+                  : ""
+              }
+              onClick={() =>
+                setMode("refund")
+              }
+            >
+              <RotateCcw size={16} />
+              Refund
+            </button>
+          )}
         </nav>
 
         <form onSubmit={submit}>
-          {mode === "collect" && (
+          {mode === "collect" && canCollect && (
             <section className="payment-manager-section">
               <div className="payment-manager-section-title">
                 <Split size={18} />
@@ -439,7 +472,7 @@ function PaymentManagementDialog({
             </section>
           )}
 
-          {mode === "discount" && (
+          {mode === "discount" && canDiscount && (
             <section className="payment-manager-section">
               <div className="payment-manager-section-title">
                 <BadgePercent
@@ -500,7 +533,7 @@ function PaymentManagementDialog({
             </section>
           )}
 
-          {mode === "refund" && (
+          {mode === "refund" && canRefund && (
             <section className="payment-manager-section">
               <div className="payment-manager-section-title">
                 <RotateCcw size={18} />

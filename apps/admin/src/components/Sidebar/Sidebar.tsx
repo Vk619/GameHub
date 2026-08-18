@@ -1,6 +1,8 @@
 import "./Sidebar.css";
 
-import { NavLink } from "react-router-dom";
+import {
+  NavLink,
+} from "react-router-dom";
 
 import {
   Activity,
@@ -12,12 +14,22 @@ import {
   PiggyBank,
   ReceiptText,
   Settings2,
+  UsersRound,
   WalletCards,
 } from "lucide-react";
 
 import logo from "../../assets/images/zamz-logo.png";
 
+import {
+  useUserContext,
+} from "../../context/UserContext";
+
 function Sidebar() {
+  const {
+    currentUser,
+  } =
+    useUserContext();
+
   const getMenuLinkClass = ({
     isActive,
   }: {
@@ -36,8 +48,12 @@ function Sidebar() {
         />
 
         <div>
-          <h2>ZAMZ</h2>
-          <span>Gaming Cafe</span>
+          <h2>
+            ZAMZ
+          </h2>
+          <span>
+            Gaming Cafe
+          </span>
         </div>
       </div>
 
@@ -49,73 +65,109 @@ function Sidebar() {
         <NavLink
           to="/"
           end
-          className={getMenuLinkClass}
+          className={
+            getMenuLinkClass
+          }
         >
-          <LayoutDashboard size={20} />
+          <LayoutDashboard
+            size={20}
+          />
           Dashboard
         </NavLink>
 
         <NavLink
           to="/live-floor"
-          className={getMenuLinkClass}
+          className={
+            getMenuLinkClass
+          }
         >
-          <Monitor size={20} />
+          <Monitor
+            size={20}
+          />
           Live Floor
         </NavLink>
 
         <NavLink
           to="/bookings"
-          className={getMenuLinkClass}
+          className={
+            getMenuLinkClass
+          }
         >
-          <CalendarDays size={20} />
+          <CalendarDays
+            size={20}
+          />
           Bookings
         </NavLink>
 
         <NavLink
           to="/activity"
-          className={getMenuLinkClass}
+          className={
+            getMenuLinkClass
+          }
         >
-          <Activity size={20} />
+          <Activity
+            size={20}
+          />
           Activity
         </NavLink>
 
         <NavLink
           to="/expenses"
-          className={getMenuLinkClass}
+          className={
+            getMenuLinkClass
+          }
         >
-          <WalletCards size={20} />
+          <WalletCards
+            size={20}
+          />
           Expenses
         </NavLink>
 
         <NavLink
           to="/budget-settings"
-          className={getMenuLinkClass}
+          className={
+            getMenuLinkClass
+          }
         >
-          <PiggyBank size={20} />
+          <PiggyBank
+            size={20}
+          />
           Budget Settings
         </NavLink>
 
         <NavLink
           to="/reports"
-          className={getMenuLinkClass}
+          className={
+            getMenuLinkClass
+          }
         >
-          <BarChart3 size={20} />
+          <BarChart3
+            size={20}
+          />
           Reports &amp; Analytics
         </NavLink>
 
         <NavLink
           to="/billing"
-          className={getMenuLinkClass}
+          className={
+            getMenuLinkClass
+          }
         >
-          <ReceiptText size={20} />
+          <ReceiptText
+            size={20}
+          />
           Billing &amp; Receipts
         </NavLink>
 
         <NavLink
           to="/backup-restore"
-          className={getMenuLinkClass}
+          className={
+            getMenuLinkClass
+          }
         >
-          <DatabaseBackup size={20} />
+          <DatabaseBackup
+            size={20}
+          />
           Backup &amp; Restore
         </NavLink>
 
@@ -123,11 +175,30 @@ function Sidebar() {
           SETTINGS
         </div>
 
+        {currentUser.role ===
+          "Owner" && (
+          <NavLink
+            to="/users"
+            className={
+              getMenuLinkClass
+            }
+          >
+            <UsersRound
+              size={20}
+            />
+            Users &amp; Roles
+          </NavLink>
+        )}
+
         <NavLink
           to="/system-configuration"
-          className={getMenuLinkClass}
+          className={
+            getMenuLinkClass
+          }
         >
-          <Settings2 size={20} />
+          <Settings2
+            size={20}
+          />
           System Configuration
         </NavLink>
       </nav>

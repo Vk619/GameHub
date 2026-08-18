@@ -11,10 +11,21 @@ import {
   useState,
 } from "react";
 
+import ExportToolbar from "../../components/ExportToolbar/ExportToolbar";
+import type { ExportColumn } from "../../utils/export/exportTypes";
+
 import {
   BillingProvider,
   useBillingContext,
 } from "./BillingContext";
+
+import {
+  useUserContext,
+} from "../../context/UserContext";
+
+import {
+  hasPermission,
+} from "../../permissions/permissions";
 import BillingSummary from "./BillingSummary";
 import CreateBillDialog from "./CreateBillDialog";
 import ReceiptDialog from "./ReceiptDialog";
@@ -62,6 +73,171 @@ function isCurrentMonth(
   );
 }
 
+function formatDateTime(
+  value: string,
+): string {
+  if (!value) {
+    return "";
+  }
+
+  const date = new Date(value);
+
+  if (
+    Number.isNaN(
+      date.getTime(),
+    )
+  ) {
+    return value;
+  }
+
+  return date.toLocaleString(
+    "en-IN",
+    {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    },
+  );
+}
+
+function formatMoney(
+  value: number,
+): string {
+  return Number(
+    value ?? 0,
+  ).toFixed(2);
+}
+
+const billingExportColumns:
+  ExportColumn<BillingRecord>[] = [
+    {
+      header: "Receipt Number",
+      value: (record) =>
+        record.receiptNumber,
+    },
+    {
+      header: "Bill Created",
+      value: (record) =>
+        formatDateTime(
+          record.createdAt,
+        ),
+    },
+    {
+      header: "Customer",
+      value: (record) =>
+        record.customerName,
+    },
+    {
+      header: "PC Number",
+      value: (record) =>
+        record.pcNumber,
+    },
+    {
+      header: "Session Start",
+      value: (record) =>
+        formatDateTime(
+          record.sessionStart,
+        ),
+    },
+    {
+      header: "Session End",
+      value: (record) =>
+        formatDateTime(
+          record.sessionEnd,
+        ),
+    },
+    {
+      header: "Duration (Minutes)",
+      value: (record) =>
+        record.durationMinutes,
+    },
+    {
+      header: "Hourly Rate",
+      value: (record) =>
+        formatMoney(
+          record.hourlyRate,
+        ),
+    },
+    {
+      header: "Subtotal",
+      value: (record) =>
+        formatMoney(
+          record.subtotal,
+        ),
+    },
+    {
+      header: "Tax",
+      value: (record) =>
+        formatMoney(
+          record.taxAmount,
+        ),
+    },
+    {
+      header: "Discount",
+      value: (record) =>
+        formatMoney(
+          record.discountAmount,
+        ),
+    },
+    {
+      header: "Coupon Code",
+      value: (record) =>
+        record.couponCode || "",
+    },
+    {
+      header: "Total Amount",
+      value: (record) =>
+        formatMoney(
+          record.totalAmount,
+        ),
+    },
+    {
+      header: "Paid Amount",
+      value: (record) =>
+        formatMoney(
+          record.paidAmount,
+        ),
+    },
+    {
+      header: "Balance Amount",
+      value: (record) =>
+        formatMoney(
+          record.balanceAmount,
+        ),
+    },
+    {
+      header: "Refund Amount",
+      value: (record) =>
+        formatMoney(
+          record.refundAmount,
+        ),
+    },
+    {
+      header: "Refund Reason",
+      value: (record) =>
+        record.refundReason || "",
+    },
+    {
+      header: "Payment Method",
+      value: (record) =>
+        record.paymentMethod,
+    },
+    {
+      header: "Payment Status",
+      value: (record) =>
+        record.paymentStatus,
+    },
+    {
+      header: "Payment Time",
+      value: (record) =>
+        formatDateTime(
+          record.paymentTime,
+        ),
+    },
+  ];
+
 function BillingPageContent() {
   const {
     records,
@@ -71,8 +247,44 @@ function BillingPageContent() {
     refundPayment,
   } = useBillingContext();
 
-  const [searchText, setSearchText] =
-    useState("");
+  const {
+    currentUser,
+  } = useUserContext();
+
+  const canCreateBill =
+    hasPermission(
+      currentUser.role,
+      "create_bill",
+    );
+
+  const canCollectPayment =
+    hasPermission(
+      currentUser.role,
+      "collect_payment",
+    );
+
+  const canApplyDiscount =
+    hasPermission(
+      currentUser.role,
+      "apply_discount",
+    );
+
+  const canIssueRefund =
+    hasPermission(
+      currentUser.role,
+      "issue_refund",
+    );
+
+  const canExportBilling =
+    hasPermission(
+      currentUser.role,
+      "export_data",
+    );
+
+  const [
+    searchText,
+    setSearchText,
+  ] = useState("");
 
   const [
     paymentMethodFilter,
@@ -84,7 +296,17 @@ function BillingPageContent() {
   const [
     dateFilter,
     setDateFilter,
-  ] = useState<DateFilter>("All");
+  ] =
+    useState<DateFilter>(
+      "All",
+    );
+
+  const [
+    exportVisibleRecords,
+    setExportVisibleRecords,
+  ] = useState<
+    BillingRecord[]
+  >([]);
 
   const [
     selectedRecord,
@@ -107,63 +329,74 @@ function BillingPageContent() {
       null,
     );
 
-  const filteredRecords = useMemo(
-    () =>
-      records.filter((record) => {
-        const normalizedSearch =
-          searchText
-            .trim()
-            .toLowerCase();
+  const filteredRecords =
+    useMemo(
+      () =>
+        records.filter(
+          (record) => {
+            const normalizedSearch =
+              searchText
+                .trim()
+                .toLowerCase();
 
-        const matchesSearch =
-          normalizedSearch.length === 0 ||
-          record.customerName
-            .toLowerCase()
-            .includes(
-              normalizedSearch,
-            ) ||
-          record.pcNumber
-            .toLowerCase()
-            .includes(
-              normalizedSearch,
-            ) ||
-          record.receiptNumber
-            .toLowerCase()
-            .includes(
-              normalizedSearch,
+            const matchesSearch =
+              normalizedSearch.length ===
+                0 ||
+              record.customerName
+                .toLowerCase()
+                .includes(
+                  normalizedSearch,
+                ) ||
+              record.pcNumber
+                .toLowerCase()
+                .includes(
+                  normalizedSearch,
+                ) ||
+              record.receiptNumber
+                .toLowerCase()
+                .includes(
+                  normalizedSearch,
+                );
+
+            const matchesPaymentMethod =
+              paymentMethodFilter ===
+                "All" ||
+              record.paymentMethod ===
+                paymentMethodFilter;
+
+            const matchesDate =
+              dateFilter ===
+                "All" ||
+              (dateFilter ===
+                "Today" &&
+                isToday(
+                  record.createdAt,
+                )) ||
+              (dateFilter ===
+                "This Month" &&
+                isCurrentMonth(
+                  record.createdAt,
+                ));
+
+            return (
+              matchesSearch &&
+              matchesPaymentMethod &&
+              matchesDate
             );
+          },
+        ),
+      [
+        records,
+        searchText,
+        paymentMethodFilter,
+        dateFilter,
+      ],
+    );
 
-        const matchesPaymentMethod =
-          paymentMethodFilter ===
-            "All" ||
-          record.paymentMethod ===
-            paymentMethodFilter;
-
-        const matchesDate =
-          dateFilter === "All" ||
-          (dateFilter === "Today" &&
-            isToday(
-              record.createdAt,
-            )) ||
-          (dateFilter ===
-            "This Month" &&
-            isCurrentMonth(
-              record.createdAt,
-            ));
-
-        return (
-          matchesSearch &&
-          matchesPaymentMethod &&
-          matchesDate
-        );
-      }),
-    [
-      records,
-      searchText,
-      paymentMethodFilter,
-      dateFilter,
-    ],
-  );
+  const visibleRecords =
+    canExportBilling
+      ? exportVisibleRecords
+      : filteredRecords;
 
   return (
     <main className="billing-page">
@@ -174,7 +407,7 @@ function BillingPageContent() {
           </span>
 
           <h1>
-            Billing & Receipts
+            Billing &amp; Receipts
           </h1>
 
           <p>
@@ -184,16 +417,20 @@ function BillingPageContent() {
           </p>
         </div>
 
-        <button
-          type="button"
-          className="billing-create-button"
-          onClick={() =>
-            setIsCreateBillOpen(true)
-          }
-        >
-          <Plus size={18} />
-          Create Bill
-        </button>
+        {canCreateBill && (
+          <button
+            type="button"
+            className="billing-create-button"
+            onClick={() =>
+              setIsCreateBillOpen(
+                true,
+              )
+            }
+          >
+            <Plus size={18} />
+            Create Bill
+          </button>
+        )}
       </header>
 
       <BillingSummary
@@ -207,27 +444,37 @@ function BillingPageContent() {
               Transaction register
             </span>
 
-            <h2>Billing History</h2>
+            <h2>
+              Billing History
+            </h2>
 
             <p>
-              {filteredRecords.length} of{" "}
-              {records.length} records
+              {
+                visibleRecords.length
+              }{" "}
+              of {records.length} records
               shown
             </p>
           </div>
 
-          <ReceiptText size={23} />
+          <ReceiptText
+            size={23}
+          />
         </div>
 
         <div className="billing-filters">
           <label className="billing-search-field">
-            <Search size={17} />
+            <Search
+              size={17}
+            />
 
             <input
               type="search"
               placeholder="Search customer, PC or receipt..."
               value={searchText}
-              onChange={(event) =>
+              onChange={(
+                event,
+              ) =>
                 setSearchText(
                   event.target.value,
                 )
@@ -236,13 +483,17 @@ function BillingPageContent() {
           </label>
 
           <label className="billing-select-field">
-            <span>Payment</span>
+            <span>
+              Payment
+            </span>
 
             <select
               value={
                 paymentMethodFilter
               }
-              onChange={(event) =>
+              onChange={(
+                event,
+              ) =>
                 setPaymentMethodFilter(
                   event.target
                     .value as
@@ -254,12 +505,15 @@ function BillingPageContent() {
               <option value="All">
                 All methods
               </option>
+
               <option value="Cash">
                 Cash
               </option>
+
               <option value="UPI">
                 UPI
               </option>
+
               <option value="Card">
                 Card
               </option>
@@ -267,7 +521,9 @@ function BillingPageContent() {
           </label>
 
           <label className="billing-select-field">
-            <span>Date</span>
+            <span>
+              Date
+            </span>
 
             <div className="billing-date-select">
               <CalendarDays
@@ -275,8 +531,12 @@ function BillingPageContent() {
               />
 
               <select
-                value={dateFilter}
-                onChange={(event) =>
+                value={
+                  dateFilter
+                }
+                onChange={(
+                  event,
+                ) =>
                   setDateFilter(
                     event.target
                       .value as DateFilter,
@@ -286,9 +546,11 @@ function BillingPageContent() {
                 <option value="All">
                   All dates
                 </option>
+
                 <option value="Today">
                   Today
                 </option>
+
                 <option value="This Month">
                   This month
                 </option>
@@ -297,14 +559,54 @@ function BillingPageContent() {
           </label>
         </div>
 
+        {canExportBilling && (
+          <div className="billing-export-wrapper">
+            <ExportToolbar
+              rows={
+                filteredRecords
+              }
+              columns={
+                billingExportColumns
+              }
+              moduleName="Billing"
+              sheetName="Billing"
+              getRowDate={(
+                record,
+              ) =>
+                record.sessionStart
+              }
+              onFilteredRowsChange={
+                setExportVisibleRecords
+              }
+            />
+          </div>
+        )}
+
         <BillingTable
-          records={filteredRecords}
+          records={
+            visibleRecords
+          }
           onViewReceipt={
             setSelectedRecord
           }
-          onManagePayment={
-            setPaymentRecord
-          }
+          onManagePayment={(
+            record,
+          ) => {
+            if (
+              !canCollectPayment &&
+              !canApplyDiscount &&
+              !canIssueRefund
+            ) {
+              window.alert(
+                "You do not have permission to manage payments.",
+              );
+              return;
+            }
+
+            setPaymentRecord(
+              record,
+            );
+          }}
         />
       </section>
 
@@ -313,57 +615,112 @@ function BillingPageContent() {
       />
 
       <CreateBillDialog
-        isOpen={isCreateBillOpen}
-        onClose={() =>
-          setIsCreateBillOpen(false)
+        isOpen={
+          isCreateBillOpen &&
+          canCreateBill
         }
-        onCreateBill={(input) => {
-          const record =
-            createRecord(input);
+        onClose={() =>
+          setIsCreateBillOpen(
+            false,
+          )
+        }
+        onCreateBill={(
+          input,
+        ) => {
+          if (!canCreateBill) {
+            window.alert(
+              "You do not have permission to create bills.",
+            );
+            return;
+          }
 
-          setIsCreateBillOpen(false);
-          setSelectedRecord(record);
+          const record =
+            createRecord(
+              input,
+            );
+
+          setIsCreateBillOpen(
+            false,
+          );
+          setSelectedRecord(
+            record,
+          );
         }}
       />
 
       {paymentRecord && (
         <PaymentManagementDialog
-          record={paymentRecord}
+          record={
+            paymentRecord
+          }
+          canCollect={
+            canCollectPayment
+          }
+          canDiscount={
+            canApplyDiscount
+          }
+          canRefund={
+            canIssueRefund
+          }
           onClose={() =>
-            setPaymentRecord(null)
+            setPaymentRecord(
+              null,
+            )
           }
           onCollect={(
             cash,
             upi,
             card,
           ) => {
+            if (!canCollectPayment) {
+              window.alert(
+                "You do not have permission to collect payments.",
+              );
+              return;
+            }
+
             const updated =
               collectPayment(
                 paymentRecord.id,
                 {
                   allocations: [
                     {
-                      method: "Cash",
-                      amount: cash,
+                      method:
+                        "Cash",
+                      amount:
+                        cash,
                     },
                     {
-                      method: "UPI",
-                      amount: upi,
+                      method:
+                        "UPI",
+                      amount:
+                        upi,
                     },
                     {
-                      method: "Card",
-                      amount: card,
+                      method:
+                        "Card",
+                      amount:
+                        card,
                     },
                   ],
                 },
               );
 
-            setPaymentRecord(updated);
+            setPaymentRecord(
+              updated,
+            );
           }}
           onDiscount={(
             amount,
             couponCode,
           ) => {
+            if (!canApplyDiscount) {
+              window.alert(
+                "You do not have permission to apply discounts.",
+              );
+              return;
+            }
+
             const updated =
               applyDiscount(
                 paymentRecord.id,
@@ -373,12 +730,21 @@ function BillingPageContent() {
                 },
               );
 
-            setPaymentRecord(updated);
+            setPaymentRecord(
+              updated,
+            );
           }}
           onRefund={(
             amount,
             reason,
           ) => {
+            if (!canIssueRefund) {
+              window.alert(
+                "You do not have permission to issue refunds.",
+              );
+              return;
+            }
+
             const updated =
               refundPayment(
                 paymentRecord.id,
@@ -388,16 +754,22 @@ function BillingPageContent() {
                 },
               );
 
-            setPaymentRecord(updated);
+            setPaymentRecord(
+              updated,
+            );
           }}
         />
       )}
 
       {selectedRecord && (
         <ReceiptDialog
-          record={selectedRecord}
+          record={
+            selectedRecord
+          }
           onClose={() =>
-            setSelectedRecord(null)
+            setSelectedRecord(
+              null,
+            )
           }
         />
       )}

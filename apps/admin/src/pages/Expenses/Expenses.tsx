@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 
 import ExpenseDialog from "../../components/expenses/ExpenseDialog";
+import ExportToolbar from "../../components/ExportToolbar/ExportToolbar";
+import type { ExportColumn } from "../../utils/export/exportTypes";
 
 import {
   EXPENSE_CATEGORIES,
@@ -27,6 +29,14 @@ import {
 import {
   useExpenseContext,
 } from "../../context/ExpenseContext";
+
+import {
+  useUserContext,
+} from "../../context/UserContext";
+
+import {
+  hasPermission,
+} from "../../permissions/permissions";
 
 import "./Expenses.css";
 
@@ -142,6 +152,34 @@ function Expenses() {
     deleteExpense,
   } = useExpenseContext();
 
+  const {
+    currentUser,
+  } = useUserContext();
+
+  const canCreateExpense =
+    hasPermission(
+      currentUser.role,
+      "create_expense",
+    );
+
+  const canEditExpense =
+    hasPermission(
+      currentUser.role,
+      "edit_expense",
+    );
+
+  const canDeleteExpense =
+    hasPermission(
+      currentUser.role,
+      "delete_expense",
+    );
+
+  const canExportExpenses =
+    hasPermission(
+      currentUser.role,
+      "export_data",
+    );
+
   const [
     searchTerm,
     setSearchTerm,
@@ -186,6 +224,63 @@ function Expenses() {
   ] = useState<
     Expense | undefined
   >(undefined);
+
+  const [
+    exportVisibleExpenses,
+    setExportVisibleExpenses,
+  ] = useState<Expense[]>([]);
+
+  const expenseExportColumns =
+    useMemo<
+      ExportColumn<Expense>[]
+    >(
+      () => [
+        {
+          header: "Expense ID",
+          value: (expense) =>
+            expense.id,
+        },
+        {
+          header: "Expense Date",
+          value: (expense) =>
+            formatDate(
+              expense.expenseDate,
+            ),
+        },
+        {
+          header: "Description",
+          value: (expense) =>
+            expense.description,
+        },
+        {
+          header: "Notes",
+          value: (expense) =>
+            expense.notes || "",
+        },
+        {
+          header: "Category",
+          value: (expense) =>
+            expense.category,
+        },
+        {
+          header: "Payment Method",
+          value: (expense) =>
+            expense.paymentMethod,
+        },
+        {
+          header: "Recorded By",
+          value: (expense) =>
+            expense.createdBy ||
+            "Admin",
+        },
+        {
+          header: "Amount",
+          value: (expense) =>
+            expense.amount.toFixed(2),
+        },
+      ],
+      [],
+    );
 
   const now =
     new Date();
@@ -298,6 +393,11 @@ function Expenses() {
       ],
     );
 
+  const visibleExpenses =
+    canExportExpenses
+      ? exportVisibleExpenses
+      : filteredExpenses;
+
   const todayTotal =
     useMemo(
       () =>
@@ -347,7 +447,7 @@ function Expenses() {
   const filteredTotal =
     useMemo(
       () =>
-        filteredExpenses.reduce(
+        visibleExpenses.reduce(
           (
             total,
             expense,
@@ -356,10 +456,17 @@ function Expenses() {
             expense.amount,
           0,
         ),
-      [filteredExpenses],
+      [visibleExpenses],
     );
 
   function openCreateDialog() {
+    if (!canCreateExpense) {
+      window.alert(
+        "You do not have permission to add expenses.",
+      );
+      return;
+    }
+
     setSelectedExpense(undefined);
     setIsDialogOpen(true);
   }
@@ -367,6 +474,13 @@ function Expenses() {
   function openEditDialog(
     expense: Expense,
   ) {
+    if (!canEditExpense) {
+      window.alert(
+        "You do not have permission to edit expenses.",
+      );
+      return;
+    }
+
     setSelectedExpense(expense);
     setIsDialogOpen(true);
   }
@@ -378,6 +492,14 @@ function Expenses() {
 
   function confirmDelete() {
     if (!pendingDelete) {
+      return;
+    }
+
+    if (!canDeleteExpense) {
+      window.alert(
+        "You do not have permission to delete expenses.",
+      );
+      setPendingDelete(undefined);
       return;
     }
 
@@ -407,14 +529,16 @@ function Expenses() {
           </p>
         </div>
 
-        <button
-          type="button"
-          className="expenses-add-button"
-          onClick={openCreateDialog}
-        >
-          <Plus size={18} />
-          Add Expense
-        </button>
+        {canCreateExpense && (
+          <button
+            type="button"
+            className="expenses-add-button"
+            onClick={openCreateDialog}
+          >
+            <Plus size={18} />
+            Add Expense
+          </button>
+        )}
       </header>
 
       <section className="expenses-summary-grid">
@@ -477,7 +601,7 @@ function Expenses() {
             <p>Total Records</p>
 
             <strong>
-              {filteredExpenses.length}
+              {visibleExpenses.length}
             </strong>
           </div>
         </article>
@@ -581,7 +705,25 @@ function Expenses() {
           </select>
         </div>
 
-        {filteredExpenses.length ===
+        {canExportExpenses && (
+          <div className="expenses-export-wrapper">
+            <ExportToolbar
+              rows={filteredExpenses}
+              columns={expenseExportColumns}
+              moduleName="Expenses"
+              sheetName="Expenses"
+              initialPreset="all"
+              getRowDate={(expense) =>
+                expense.expenseDate
+              }
+              onFilteredRowsChange={
+                setExportVisibleExpenses
+              }
+            />
+          </div>
+        )}
+
+        {visibleExpenses.length ===
         0 ? (
           <div className="expenses-empty-state">
             <span>
@@ -595,13 +737,15 @@ function Expenses() {
               change the current filters.
             </p>
 
-            <button
-              type="button"
-              onClick={openCreateDialog}
-            >
-              <Plus size={17} />
-              Add Expense
-            </button>
+            {canCreateExpense && (
+              <button
+                type="button"
+                onClick={openCreateDialog}
+              >
+                <Plus size={17} />
+                Add Expense
+              </button>
+            )}
           </div>
         ) : (
           <div className="expenses-table-wrapper">
@@ -619,7 +763,7 @@ function Expenses() {
               </thead>
 
               <tbody>
-                {filteredExpenses.map(
+                {visibleExpenses.map(
                   (expense) => (
                     <tr key={expense.id}>
                       <td>
@@ -665,32 +809,36 @@ function Expenses() {
 
                       <td>
                         <div className="expenses-row-actions">
-                          <button
-                            type="button"
-                            onClick={
-                              () =>
-                                openEditDialog(
-                                  expense,
-                                )
-                            }
-                            aria-label={`Edit ${expense.description}`}
-                          >
-                            <Pencil size={16} />
-                          </button>
+                          {canEditExpense && (
+                            <button
+                              type="button"
+                              onClick={
+                                () =>
+                                  openEditDialog(
+                                    expense,
+                                  )
+                              }
+                              aria-label={`Edit ${expense.description}`}
+                            >
+                              <Pencil size={16} />
+                            </button>
+                          )}
 
-                          <button
-                            type="button"
-                            className="danger"
-                            onClick={
-                              () =>
-                                setPendingDelete(
-                                  expense,
-                                )
-                            }
-                            aria-label={`Delete ${expense.description}`}
-                          >
-                            <Trash2 size={16} />
-                          </button>
+                          {canDeleteExpense && (
+                            <button
+                              type="button"
+                              className="danger"
+                              onClick={
+                                () =>
+                                  setPendingDelete(
+                                    expense,
+                                  )
+                              }
+                              aria-label={`Delete ${expense.description}`}
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -708,7 +856,8 @@ function Expenses() {
         onClose={closeDialog}
       />
 
-      {pendingDelete && (
+      {pendingDelete &&
+        canDeleteExpense && (
         <div className="expenses-delete-backdrop">
           <section
             className="expenses-delete-dialog"

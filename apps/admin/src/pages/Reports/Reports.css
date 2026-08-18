@@ -1086,3 +1086,59 @@
     height: 250px;
   }
 }
+
+
+/* =====================================
+   BUSINESS REPORT EXPORT
+===================================== */
+
+.reports-header-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.reports-download-button {
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  border-radius: 13px;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(212, 175, 55, 0.18),
+      rgba(212, 175, 55, 0.08)
+    );
+  color: #e5c653;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.reports-download-button:hover {
+  transform: translateY(-1px);
+  border-color: rgba(212, 175, 55, 0.72);
+  background: rgba(212, 175, 55, 0.16);
+}
+
+@media (max-width: 760px) {
+  .reports-header-actions {
+    width: 100%;
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .reports-download-button {
+    width: 100%;
+  }
+}

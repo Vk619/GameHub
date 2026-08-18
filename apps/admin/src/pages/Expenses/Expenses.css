@@ -45,11 +45,7 @@
   padding: 0 18px;
   border: 1px solid #d4b13b;
   border-radius: 12px;
-  background: linear-gradient(
-    135deg,
-    #e3c34f,
-    #b68b1a
-  );
+  background: linear-gradient(135deg, #e3c34f, #b68b1a);
   color: #18130a;
   font: inherit;
   font-size: 12px;
@@ -175,6 +171,11 @@
 .expenses-filters select:focus {
   border-color: rgba(212, 175, 55, 0.48);
   box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.075);
+}
+
+.expenses-export-wrapper {
+  padding: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.065);
 }
 
 .expenses-table-wrapper {

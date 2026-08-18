@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
+import * as XLSX from "xlsx";
 import {
   BarChart3,
   CalendarDays,
+  Download,
   IndianRupee,
   ReceiptIndianRupee,
   ShoppingBag,
@@ -13,6 +15,9 @@ import {
 
 import { useWalkInSaleContext } from "../../context/WalkInSaleContext";
 import { useExpenseContext } from "../../context/ExpenseContext";
+import { useStationSessionContext } from "../../context/StationSessionContext";
+import { useBookingContext } from "../../context/BookingContext";
+import { useShopOrderContext } from "../../context/ShopOrderContext";
 import "./Reports.css";
 
 type ReportFilter =
@@ -126,6 +131,61 @@ function isWithinFilter(sale: WalkInSale, filter: ReportFilter): boolean {
   return saleDate >= start && saleDate <= end;
 }
 
+
+function isDateWithinReportFilter(
+  value: Date | string,
+  filter: ReportFilter,
+): boolean {
+  if (filter === "all-time") return true;
+
+  const now = new Date();
+  const date =
+    value instanceof Date
+      ? value
+      : /^\d{4}-\d{2}-\d{2}$/.test(value)
+        ? new Date(
+            Number(value.slice(0, 4)),
+            Number(value.slice(5, 7)) - 1,
+            Number(value.slice(8, 10)),
+          )
+        : new Date(value);
+
+  if (Number.isNaN(date.getTime())) return false;
+
+  let start: Date;
+  let end: Date = endOfDay(now);
+
+  switch (filter) {
+    case "today":
+      start = startOfDay(now);
+      break;
+    case "yesterday": {
+      const yesterday = new Date(now);
+      yesterday.setDate(yesterday.getDate() - 1);
+      start = startOfDay(yesterday);
+      end = endOfDay(yesterday);
+      break;
+    }
+    case "this-week":
+      start = startOfWeek(now);
+      break;
+    case "this-month":
+      start = startOfMonth(now);
+      break;
+    default:
+      return true;
+  }
+
+  return date >= start && date <= end;
+}
+
+function formatDateTimeForExport(date: Date): string {
+  return new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
+}
+
 function dateKey(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -161,6 +221,9 @@ function formatTime(date: Date): string {
 function Reports() {
   const { sales } = useWalkInSaleContext();
   const { expenses } = useExpenseContext();
+  const { sessions } = useStationSessionContext();
+  const { bookings } = useBookingContext();
+  const { orders: shopOrders } = useShopOrderContext();
   const [filter, setFilter] = useState<ReportFilter>("today");
 
   const filteredSales = useMemo<WalkInSale[]>(() => {
@@ -220,6 +283,41 @@ function Reports() {
           firstExpense.expenseDate.getTime(),
       );
   }, [expenses, filter]);
+
+
+  const filteredSessions = useMemo(() => {
+    return [...sessions]
+      .filter((session) =>
+        isDateWithinReportFilter(session.startedAt, filter),
+      )
+      .sort(
+        (a, b) =>
+          b.startedAt.getTime() - a.startedAt.getTime(),
+      );
+  }, [sessions, filter]);
+
+  const filteredBookings = useMemo(() => {
+    return [...bookings]
+      .filter((booking) =>
+        isDateWithinReportFilter(booking.bookingDate, filter),
+      )
+      .sort((a, b) =>
+        `${b.bookingDate}T${b.startTime}`.localeCompare(
+          `${a.bookingDate}T${a.startTime}`,
+        ),
+      );
+  }, [bookings, filter]);
+
+  const filteredShopOrders = useMemo(() => {
+    return [...shopOrders]
+      .filter((order) =>
+        isDateWithinReportFilter(order.createdAt, filter),
+      )
+      .sort(
+        (a, b) =>
+          b.createdAt.getTime() - a.createdAt.getTime(),
+      );
+  }, [shopOrders, filter]);
 
   const paidSales = useMemo<WalkInSale[]>(() => {
     return filteredSales.filter(
@@ -473,6 +571,180 @@ function Reports() {
   const filterLabel =
     FILTERS.find((option) => option.value === filter)?.label ?? "Today";
 
+
+  function downloadBusinessReport() {
+    const workbook = XLSX.utils.book_new();
+    const generatedAt = new Date();
+
+    const sessionBillValue = filteredSessions.reduce(
+      (total, session) => total + Number(session.totalAmount ?? 0),
+      0,
+    );
+
+    const bookingValue = filteredBookings
+      .filter(
+        (booking) =>
+          booking.status !== "Cancelled" &&
+          booking.status !== "Expired",
+      )
+      .reduce(
+        (total, booking) => total + Number(booking.finalAmount ?? 0),
+        0,
+      );
+
+    const shopOrderValue = filteredShopOrders.reduce(
+      (total, order) => total + Number(order.totalAmount ?? 0),
+      0,
+    );
+
+    const summaryRows = [
+      ["ZAMZ Gaming Business Report", ""],
+      ["Reporting Period", filterLabel],
+      ["Generated At", formatDateTimeForExport(generatedAt)],
+      ["", ""],
+      ["Paid Walk-In Revenue", totalRevenue],
+      ["Total Expenses", totalExpenses],
+      ["Net Profit (Walk-In Revenue - Expenses)", netProfit],
+      ["Discounts Given", totalDiscount],
+      ["Average Paid Bill", averageBill],
+      ["Customer Visits", customerVisits],
+      ["Paid Walk-In Orders", paidSales.length],
+      ["Pending Walk-In Orders", pendingSales.length],
+      ["Gaming Sessions", filteredSessions.length],
+      ["Session Bill Value", sessionBillValue],
+      ["Bookings", filteredBookings.length],
+      ["Valid Booking Value", bookingValue],
+      ["Shop Orders", filteredShopOrders.length],
+      ["Shop Order Value", shopOrderValue],
+    ];
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      XLSX.utils.aoa_to_sheet(summaryRows),
+      "Summary",
+    );
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      XLSX.utils.json_to_sheet(
+        filteredSales.map((sale) => ({
+          "Bill Number": sale.billNumber,
+          Customer: sale.customerName?.trim() || "Walk-in Customer",
+          "Date & Time": formatDateTimeForExport(toDate(sale.createdAt)),
+          "Payment Method": sale.paymentMethod,
+          "Payment Status": sale.paymentStatus,
+          Subtotal: sale.subtotal,
+          Discount: sale.discountAmount,
+          Coupon: sale.couponCode ?? "",
+          "Total Amount": sale.totalAmount,
+          "Item Count": sale.items.reduce(
+            (total, item) => total + item.quantity,
+            0,
+          ),
+        })),
+      ),
+      "Sales",
+    );
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      XLSX.utils.json_to_sheet(
+        filteredExpenses.map((expense) => ({
+          Date: formatDate(expense.expenseDate),
+          Description: expense.description,
+          Notes: expense.notes ?? "",
+          Category: expense.category,
+          "Payment Method": expense.paymentMethod,
+          "Recorded By": expense.createdBy || "Admin",
+          Amount: expense.amount,
+        })),
+      ),
+      "Expenses",
+    );
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      XLSX.utils.json_to_sheet(
+        filteredSessions.map((session) => ({
+          "Session ID": session.id,
+          Source: session.bookingId ? "Booking" : "Live Floor",
+          "Booking ID": session.bookingId ?? "",
+          Station: session.stationName,
+          Customer: session.customer,
+          Package: session.packageName,
+          Started: formatDateTimeForExport(session.startedAt),
+          "Expected End": formatDateTimeForExport(session.expectedEndAt),
+          Ended: session.endedAt
+            ? formatDateTimeForExport(session.endedAt)
+            : "",
+          "Gaming Amount": session.gamingAmount,
+          "Extension Amount": session.extensionAmount,
+          "Shop Amount": session.shopAmount,
+          Coupon: session.couponCode ?? "",
+          Discount: session.discountAmount,
+          "Total Amount": session.totalAmount,
+          Status: session.status,
+        })),
+      ),
+      "Sessions",
+    );
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      XLSX.utils.json_to_sheet(
+        filteredBookings.map((booking) => ({
+          "Booking ID": booking.id,
+          Customer: booking.customerName,
+          Phone: booking.phoneNumber,
+          Station: booking.stationName,
+          Category: booking.categoryName,
+          Package: booking.packageName,
+          "Booking Date": booking.bookingDate,
+          "Start Time": booking.startTime,
+          "Duration Minutes": booking.durationMinutes,
+          "Gaming Amount": booking.gamingAmount,
+          "Shop Amount": booking.shopAmount,
+          Coupon: booking.couponCode ?? "",
+          Discount: booking.discountAmount,
+          "Final Amount": booking.finalAmount,
+          Status: booking.status,
+        })),
+      ),
+      "Bookings",
+    );
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      XLSX.utils.json_to_sheet(
+        filteredShopOrders.map((order) => ({
+          "Order ID": order.id,
+          "Session ID": order.sessionId,
+          Station: order.stationName,
+          Customer: order.customer,
+          "Created At": formatDateTimeForExport(order.createdAt),
+          "Item Count": order.items.reduce(
+            (total, item) => total + item.quantity,
+            0,
+          ),
+          Items: order.items
+            .map((item) => `${item.productName} x${item.quantity}`)
+            .join(", "),
+          Subtotal: order.subtotal,
+          Discount: order.discountAmount,
+          "Total Amount": order.totalAmount,
+        })),
+      ),
+      "Shop Orders",
+    );
+
+    const safeLabel = filterLabel.replace(/\s+/g, "_");
+
+    XLSX.writeFile(
+      workbook,
+      `ZAMZ_Business_Report_${safeLabel}_${dateKey(generatedAt)}.xlsx`,
+    );
+  }
+
   return (
     <main className="reports-page">
       <header className="reports-page-header">
@@ -485,22 +757,35 @@ function Reports() {
           <p>Track revenue, expenses, net profit, payments, products, coupons, and sales activity.</p>
         </div>
 
-        <div className="reports-filter-wrapper">
-          <label htmlFor="reports-filter">
-            <CalendarDays size={16} />
-            Reporting period
-          </label>
-          <select
-            id="reports-filter"
-            value={filter}
-            onChange={(event) => setFilter(event.target.value as ReportFilter)}
+        <div className="reports-header-actions">
+          <div className="reports-filter-wrapper">
+            <label htmlFor="reports-filter">
+              <CalendarDays size={16} />
+              Reporting period
+            </label>
+            <select
+              id="reports-filter"
+              value={filter}
+              onChange={(event) =>
+                setFilter(event.target.value as ReportFilter)
+              }
+            >
+              {FILTERS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            type="button"
+            className="reports-download-button"
+            onClick={downloadBusinessReport}
           >
-            {FILTERS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            <Download size={17} />
+            Download Excel Report
+          </button>
         </div>
       </header>
 

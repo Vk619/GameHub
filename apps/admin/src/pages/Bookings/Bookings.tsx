@@ -22,6 +22,9 @@ import BookingDialog, {
   type CreateBookingData,
 } from "../../components/BookingDialog/BookingDialog";
 
+import ExportToolbar from "../../components/ExportToolbar/ExportToolbar";
+import type { ExportColumn } from "../../utils/export/exportTypes";
+
 import type {
   BookingStatus,
 } from "../../types/Booking";
@@ -37,6 +40,14 @@ import {
 import {
   useBookingContext,
 } from "../../context/BookingContext";
+
+import {
+  useUserContext,
+} from "../../context/UserContext";
+
+import {
+  hasPermission,
+} from "../../permissions/permissions";
 
 type BookingFilter =
   | "All"
@@ -76,6 +87,34 @@ function Bookings() {
     cancelBooking,
   } = useBookingContext();
 
+  const {
+    currentUser,
+  } = useUserContext();
+
+  const canCreateBooking =
+    hasPermission(
+      currentUser.role,
+      "create_booking",
+    );
+
+  const canCheckInBooking =
+    hasPermission(
+      currentUser.role,
+      "check_in_booking",
+    );
+
+  const canCancelBooking =
+    hasPermission(
+      currentUser.role,
+      "cancel_booking",
+    );
+
+  const canExportBookings =
+    hasPermission(
+      currentUser.role,
+      "export_data",
+    );
+
   const [
     search,
     setSearch,
@@ -98,6 +137,63 @@ function Bookings() {
     bookingError,
     setBookingError,
   ] = useState("");
+
+  const [
+    exportVisibleBookings,
+    setExportVisibleBookings,
+  ] = useState<typeof bookings>([]);
+
+  const bookingExportColumns =
+    useMemo<
+      ExportColumn<
+        (typeof bookings)[number]
+      >[]
+    >(
+      () => [
+        { header: "Booking ID", value: (booking) => booking.id },
+        { header: "Customer", value: (booking) => booking.customerName },
+        { header: "Phone Number", value: (booking) => booking.phoneNumber },
+        { header: "Station", value: (booking) => booking.stationName },
+        { header: "Category", value: (booking) => booking.categoryName },
+        { header: "Package", value: (booking) => booking.packageName },
+        { header: "Booking Date", value: (booking) => booking.bookingDate },
+        { header: "Start Time", value: (booking) => booking.startTime },
+        {
+          header: "Duration (Minutes)",
+          value: (booking) => booking.durationMinutes,
+        },
+        {
+          header: "Gaming Amount",
+          value: (booking) => booking.gamingAmount.toFixed(2),
+        },
+        {
+          header: "Shop Amount",
+          value: (booking) => booking.shopAmount.toFixed(2),
+        },
+        {
+          header: "Shop Quantity",
+          value: (booking) =>
+            booking.shopItems.reduce(
+              (total, item) => total + item.quantity,
+              0,
+            ),
+        },
+        {
+          header: "Discount Amount",
+          value: (booking) => booking.discountAmount.toFixed(2),
+        },
+        {
+          header: "Coupon Code",
+          value: (booking) => booking.couponCode || "",
+        },
+        {
+          header: "Final Amount",
+          value: (booking) => booking.finalAmount.toFixed(2),
+        },
+        { header: "Status", value: (booking) => booking.status },
+      ],
+      [],
+    );
 
   /* =====================================
      FILTERED BOOKINGS
@@ -154,6 +250,11 @@ function Bookings() {
       filter,
     ]);
 
+  const visibleBookings =
+    canExportBookings
+      ? exportVisibleBookings
+      : filteredBookings;
+
   /* =====================================
      SUMMARY COUNTS
   ===================================== */
@@ -204,6 +305,13 @@ function Bookings() {
   ===================================== */
 
   function handleOpenDialog() {
+    if (!canCreateBooking) {
+      window.alert(
+        "You do not have permission to create bookings.",
+      );
+      return;
+    }
+
     setBookingError("");
 
     setShowBookingDialog(
@@ -223,6 +331,13 @@ function Bookings() {
     bookingData:
       CreateBookingData,
   ) {
+    if (!canCreateBooking) {
+      setBookingError(
+        "You do not have permission to create bookings.",
+      );
+      return;
+    }
+
     const result =
       createBooking(
         bookingData,
@@ -251,6 +366,13 @@ function Bookings() {
   function handleCheckIn(
     bookingId: number,
   ) {
+    if (!canCheckInBooking) {
+      window.alert(
+        "You do not have permission to check in bookings.",
+      );
+      return;
+    }
+
     /*
       Find booking.
     */
@@ -396,6 +518,13 @@ function Bookings() {
   function handleCancelBooking(
     bookingId: number,
   ) {
+    if (!canCancelBooking) {
+      window.alert(
+        "You do not have permission to cancel bookings.",
+      );
+      return;
+    }
+
     const confirmed =
       window.confirm(
         "Are you sure you want to cancel this booking?",
@@ -430,19 +559,21 @@ function Bookings() {
           </p>
         </div>
 
-        <button
-          type="button"
-          className="new-booking-button"
-          onClick={
-            handleOpenDialog
-          }
-        >
-          <CalendarDays
-            size={18}
-          />
+        {canCreateBooking && (
+          <button
+            type="button"
+            className="new-booking-button"
+            onClick={
+              handleOpenDialog
+            }
+          >
+            <CalendarDays
+              size={18}
+            />
 
-          New Booking
-        </button>
+            New Booking
+          </button>
+        )}
       </div>
 
       {/* =================================
@@ -564,12 +695,26 @@ function Bookings() {
         </div>
       </div>
 
+      {canExportBookings && (
+        <div className="bookings-export-wrapper">
+          <ExportToolbar
+            rows={filteredBookings}
+            columns={bookingExportColumns}
+            moduleName="Bookings"
+            sheetName="Bookings"
+            initialPreset="all"
+            getRowDate={(booking) => booking.bookingDate}
+            onFilteredRowsChange={setExportVisibleBookings}
+          />
+        </div>
+      )}
+
       {/* =================================
           BOOKINGS TABLE
       ================================== */}
 
       <div className="bookings-table-wrapper">
-        {filteredBookings.length ===
+        {visibleBookings.length ===
         0 ? (
           <div className="bookings-empty">
             <CalendarDays
@@ -632,7 +777,7 @@ function Bookings() {
             </thead>
 
             <tbody>
-              {filteredBookings.map(
+              {visibleBookings.map(
                 (booking) => (
                   <tr
                     key={
@@ -837,37 +982,41 @@ function Bookings() {
                       {booking.status ===
                       "Upcoming" ? (
                         <div className="booking-actions">
-                          <button
-                            type="button"
-                            className="check-in-button"
-                            onClick={() =>
-                              handleCheckIn(
-                                booking.id,
-                              )
-                            }
-                          >
-                            <LogIn
-                              size={15}
-                            />
+                          {canCheckInBooking && (
+                            <button
+                              type="button"
+                              className="check-in-button"
+                              onClick={() =>
+                                handleCheckIn(
+                                  booking.id,
+                                )
+                              }
+                            >
+                              <LogIn
+                                size={15}
+                              />
 
-                            Check In
-                          </button>
+                              Check In
+                            </button>
+                          )}
 
-                          <button
-                            type="button"
-                            className="cancel-booking-button"
-                            onClick={() =>
-                              handleCancelBooking(
-                                booking.id,
-                              )
-                            }
-                          >
-                            <X
-                              size={15}
-                            />
+                          {canCancelBooking && (
+                            <button
+                              type="button"
+                              className="cancel-booking-button"
+                              onClick={() =>
+                                handleCancelBooking(
+                                  booking.id,
+                                )
+                              }
+                            >
+                              <X
+                                size={15}
+                              />
 
-                            Cancel
-                          </button>
+                              Cancel
+                            </button>
+                          )}
                         </div>
                       ) : (
                         <span className="booking-no-action">
@@ -887,7 +1036,8 @@ function Bookings() {
           BOOKING DIALOG
       ================================== */}
 
-      {showBookingDialog && (
+      {showBookingDialog &&
+        canCreateBooking && (
         <BookingDialog
           stations={
             stations

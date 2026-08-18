@@ -14,19 +14,11 @@ import type {
 
 import { usePcContext } from "./PcContext";
 
-interface CreateBookingInput {
-  customerName: string;
-  phoneNumber: string;
-
-  pcId: number;
-  pcName: string;
-
-  bookingDate: string;
-  startTime: string;
-
-  durationMinutes: number;
-  amount: number;
-}
+type CreateBookingInput =
+  Omit<
+    Booking,
+    "id" | "status"
+  >;
 
 interface BookingContextType {
   bookings: Booking[];
@@ -198,7 +190,7 @@ export function BookingProvider({
             (booking) => {
               if (
                 booking.status !==
-                "Checked In"
+                  "Checked In"
               ) {
                 return booking;
               }
@@ -259,7 +251,7 @@ export function BookingProvider({
               (booking) => {
                 if (
                   booking.status !==
-                  "Upcoming"
+                    "Upcoming"
                 ) {
                   return booking;
                 }
@@ -271,7 +263,7 @@ export function BookingProvider({
 
                 if (
                   bookingEnd.getTime() >=
-                  now.getTime()
+                    now.getTime()
                 ) {
                   return booking;
                 }
@@ -322,15 +314,15 @@ export function BookingProvider({
     const conflictingBooking =
       bookings.find(
         (booking) => {
-          const samePc =
-            booking.pcId ===
-            input.pcId;
+          const sameStation =
+            booking.stationId ===
+            input.stationId;
 
           const sameDate =
             booking.bookingDate ===
             input.bookingDate;
 
-          const blocksPc =
+          const blocksStation =
             booking.status ===
               "Upcoming" ||
             booking.status ===
@@ -344,9 +336,9 @@ export function BookingProvider({
             );
 
           return (
-            samePc &&
+            sameStation &&
             sameDate &&
-            blocksPc &&
+            blocksStation &&
             overlapping
           );
         },
@@ -357,7 +349,7 @@ export function BookingProvider({
         success: false,
 
         message:
-          `${input.pcName} is already booked during the selected time.`,
+          `${input.stationName} is already booked during the selected time.`,
       };
     }
 
@@ -410,7 +402,7 @@ export function BookingProvider({
           (booking) => {
             if (
               booking.id !==
-              bookingId
+                bookingId
             ) {
               return booking;
             }
@@ -421,7 +413,7 @@ export function BookingProvider({
             */
             if (
               booking.status !==
-              "Upcoming"
+                "Upcoming"
             ) {
               return booking;
             }

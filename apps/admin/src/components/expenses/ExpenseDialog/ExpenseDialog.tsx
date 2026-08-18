@@ -28,6 +28,14 @@ import {
   useExpenseContext,
 } from "../../../context/ExpenseContext";
 
+import {
+  useUserContext,
+} from "../../../context/UserContext";
+
+import {
+  hasPermission,
+} from "../../../permissions/permissions";
+
 import "./ExpenseDialog.css";
 
 interface ExpenseDialogProps {
@@ -155,6 +163,22 @@ function ExpenseDialog({
     createExpense,
     updateExpense,
   } = useExpenseContext();
+
+  const {
+    currentUser,
+  } = useUserContext();
+
+  const canCreateExpense =
+    hasPermission(
+      currentUser.role,
+      "create_expense",
+    );
+
+  const canEditExpense =
+    hasPermission(
+      currentUser.role,
+      "edit_expense",
+    );
 
   const [
     form,
@@ -353,6 +377,28 @@ function ExpenseDialog({
   ) {
     event.preventDefault();
 
+    if (
+      expense &&
+      !canEditExpense
+    ) {
+      setErrors({
+        form:
+          "You do not have permission to edit expenses.",
+      });
+      return;
+    }
+
+    if (
+      !expense &&
+      !canCreateExpense
+    ) {
+      setErrors({
+        form:
+          "You do not have permission to add expenses.",
+      });
+      return;
+    }
+
     const validationErrors =
       validateForm();
 
@@ -394,7 +440,8 @@ function ExpenseDialog({
         form.notes,
 
       createdBy:
-        form.createdBy,
+        expense?.createdBy ||
+        currentUser.name,
     };
 
     const result =
